@@ -7,6 +7,7 @@ import { Uuid } from "./schema/primitives.js";
 import {
   AuthTokenPasswordRequestSchema,
   AuthTokenRefreshRequestSchema,
+  ChannelTypingSchema,
   ChosenPresenceStatusSchema,
   FullServerMembershipSchema,
   JwksResponseSchema,
@@ -281,6 +282,12 @@ export const WsRequestSchema = Schema.Union([
     })
   ),
   dataVariant("presence_status_update", ChosenPresenceStatusDataSchema),
+  dataVariant(
+    "presence_typing_update",
+    Schema.Struct({
+      text_channel_refs: Schema.Array(TextChannelRefSchema),
+    })
+  ),
 ]);
 
 export const WsReplySchema = Schema.Union([
@@ -325,6 +332,7 @@ export const WsReplySchema = Schema.Union([
   dataVariant("messages_get_by_id", MessageSchema),
   dataVariant("messages_delete", MessageSchema),
   unitVariant("presence_status_update"),
+  unitVariant("presence_typing_update"),
 ]);
 
 export const WsUpdateSchema = Schema.Union([
@@ -361,6 +369,7 @@ export const WsUpdateSchema = Schema.Union([
   dataVariant("message_upserted", MessageSchema),
   dataVariant("presence_status_updated", UserPresenceStatusSchema),
   dataVariant("chosen_presence_status_updated", ChosenPresenceStatusDataSchema),
+  dataVariant("presence_typing_updated", ChannelTypingSchema),
 ]);
 
 export const WsRequestEnvelopeSchema = dataVariant(
@@ -475,6 +484,7 @@ export const REPLY_TYPE_BY_REQUEST_TYPE = {
   messages_get_by_id: "messages_get_by_id",
   messages_delete: "messages_delete",
   presence_status_update: "presence_status_update",
+  presence_typing_update: "presence_typing_update",
 } as const satisfies Record<WsRequest["type"], WsReply["type"] | null>;
 
 /** The reply to a request of the given type. */

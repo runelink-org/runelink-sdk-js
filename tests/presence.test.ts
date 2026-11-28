@@ -47,3 +47,26 @@ it("users choose their status, but not to be offline", () => {
   );
   assert.ok(ok(WsReplySchema, { type: "presence_status_update" }));
 });
+
+it("typing indicators use the hosts' wire names", () => {
+  const textChannelRef = {
+    host: "localhost:7001",
+    id: "0198f4d2-3c1a-7b6e-9f00-000000000001",
+  };
+  const request = parseVariant(WsRequestSchema, {
+    type: "presence_typing_update",
+    data: { text_channel_refs: [textChannelRef] },
+  });
+  assert.equal(request.data.text_channel_refs.length, 1);
+  // An empty list stops typing everywhere.
+  parseVariant(WsRequestSchema, {
+    type: "presence_typing_update",
+    data: { text_channel_refs: [] },
+  });
+  assert.ok(ok(WsReplySchema, { type: "presence_typing_update" }));
+  const update = parseVariant(WsUpdateSchema, {
+    type: "presence_typing_updated",
+    data: { text_channel_ref: textChannelRef, user_refs: [userRef] },
+  });
+  assert.deepEqual(update.data.user_refs, [userRef]);
+});

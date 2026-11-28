@@ -95,7 +95,7 @@ Errors are `Schema.TaggedError` classes, so they can be handled with `Effect.cat
 
 Connections reconnect with exponential backoff and jitter after a socket fails to open or closes. Requests in flight when a socket closes fail with `RunelinkConnectionError`; they are never resent. Each reconnect negotiates a new socket, so authenticate again after reconnecting.
 
-Hosts send each socket the presence statuses it should know as soon as it authenticates, which can be before the authentication reply arrives. Drop statuses kept from an earlier socket before authenticating again, not when the reply arrives. Users with no status sent are offline.
+Hosts send each socket the presence statuses and typing indicators it should know as soon as it authenticates, which can be before the authentication reply arrives. Drop those kept from an earlier socket before authenticating again, not when the reply arrives. Users with no status sent are offline, and channels with no typing indicator sent have no one typing. Send the channels the user is typing in again after authenticating, since a new socket starts with none. When the user leaves a server, drop its channels' typing indicators, since a host that sends them again on rejoining only sends channels with someone typing.
 
 Available options:
 
