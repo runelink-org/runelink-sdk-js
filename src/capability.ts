@@ -95,6 +95,7 @@ const capabilityVersion = {
   },
   presence: {
     status: "2026.11.28",
+    typing: "2026.11.28",
   },
 } as const;
 
@@ -148,6 +149,7 @@ const capabilityVersions = {
   },
   presence: {
     status: [capabilityVersion.presence.status],
+    typing: [capabilityVersion.presence.typing],
   },
 };
 
@@ -184,6 +186,7 @@ const clientWsCapabilityCatalog = freezeCapabilities({
   "channels.events": capabilityVersions.channels.events,
   "messages.events": capabilityVersions.messages.events,
   "presence.status": capabilityVersions.presence.status,
+  "presence.typing": capabilityVersions.presence.typing,
 });
 
 export type ClientWsCapabilityId = keyof typeof clientWsCapabilityCatalog;
@@ -288,6 +291,9 @@ export function requestCapability(request: WsRequest): ClientWsCapabilityId {
     case "presence_status_update": {
       return "presence.status";
     }
+    case "presence_typing_update": {
+      return "presence.typing";
+    }
   }
 }
 
@@ -315,6 +321,9 @@ export function updateCapability(update: WsUpdate): ClientWsCapabilityId {
     case "presence_status_updated":
     case "chosen_presence_status_updated": {
       return "presence.status";
+    }
+    case "presence_typing_updated": {
+      return "presence.typing";
     }
   }
 }
