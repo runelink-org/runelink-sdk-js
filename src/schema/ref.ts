@@ -10,14 +10,17 @@ export const ServerIdSchema = Uuid.pipe(Schema.brand("ServerId"));
 export const ServerChannelIdSchema = Uuid.pipe(Schema.brand("ServerChannelId"));
 export const TextChannelIdSchema = Uuid.pipe(Schema.brand("TextChannelId"));
 export const MessageIdSchema = Uuid.pipe(Schema.brand("MessageId"));
+export const DmChannelIdSchema = Uuid.pipe(Schema.brand("DmChannelId"));
 
 export type ServerId = typeof ServerIdSchema.Type;
 export type ServerChannelId = typeof ServerChannelIdSchema.Type;
 export type TextChannelId = typeof TextChannelIdSchema.Type;
 export type MessageId = typeof MessageIdSchema.Type;
+export type DmChannelId = typeof DmChannelIdSchema.Type;
 
 /** The ID of a resource of any kind. */
-export type ResourceId = ServerId | ServerChannelId | TextChannelId | MessageId;
+export type ResourceId =
+  ServerId | ServerChannelId | TextChannelId | MessageId | DmChannelId;
 
 /**
  * A resource's owning host and its ID, which is only unique on that host.
@@ -36,11 +39,13 @@ export const ServerRefSchema = resourceRefSchema(ServerIdSchema);
 export const ServerChannelRefSchema = resourceRefSchema(ServerChannelIdSchema);
 export const TextChannelRefSchema = resourceRefSchema(TextChannelIdSchema);
 export const MessageRefSchema = resourceRefSchema(MessageIdSchema);
+export const DmChannelRefSchema = resourceRefSchema(DmChannelIdSchema);
 
 export type ServerRef = ResourceRef<ServerId>;
 export type ServerChannelRef = ResourceRef<ServerChannelId>;
 export type TextChannelRef = ResourceRef<TextChannelId>;
 export type MessageRef = ResourceRef<MessageId>;
+export type DmChannelRef = ResourceRef<DmChannelId>;
 
 declare const resourceKeyId: unique symbol;
 
@@ -73,8 +78,8 @@ export function serverRefOf(channel: {
 }
 
 /**
- * The text channel that a server text channel owns, or that a message is in,
- * which is on the same host.
+ * The text channel that a server text channel or DM channel owns, or that a
+ * message is in, which is on the same host.
  */
 export function textChannelRefOf(owner: {
   readonly host: Host;

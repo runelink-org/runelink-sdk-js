@@ -9,7 +9,15 @@ import {
   AuthTokenRefreshRequestSchema,
   ChannelTypingSchema,
   ChosenPresenceStatusSchema,
+  DmChannelMemberSchema,
+  DmChannelMembershipSchema,
+  DmChannelRefSchema,
+  DmChannelSchema,
+  DmChannelUpdateSchema,
+  FullDmChannelMembershipSchema,
   FullServerMembershipSchema,
+  NewDmChannelMembershipSchema,
+  NewDmChannelSchema,
   JwksResponseSchema,
   MessageSchema,
   NewMessageSchema,
@@ -281,6 +289,51 @@ export const WsRequestSchema = Schema.Union([
       message_ref: MessageRefSchema,
     })
   ),
+  dataVariant(
+    "dm_channels_create",
+    Schema.Struct({
+      new_dm_channel: NewDmChannelSchema,
+      target_host: TargetHostSchema,
+    })
+  ),
+  dataVariant(
+    "dm_channels_get_by_id",
+    Schema.Struct({
+      dm_channel_ref: DmChannelRefSchema,
+    })
+  ),
+  dataVariant(
+    "dm_channels_update",
+    Schema.Struct({
+      dm_channel_ref: DmChannelRefSchema,
+      dm_channel_update: DmChannelUpdateSchema,
+    })
+  ),
+  dataVariant(
+    "dm_memberships_get_by_user",
+    Schema.Struct({
+      user_ref: UserRefSchema,
+    })
+  ),
+  dataVariant(
+    "dm_memberships_get_members_by_dm_channel",
+    Schema.Struct({
+      dm_channel_ref: DmChannelRefSchema,
+    })
+  ),
+  dataVariant(
+    "dm_memberships_upsert",
+    Schema.Struct({
+      new_membership: NewDmChannelMembershipSchema,
+    })
+  ),
+  dataVariant(
+    "dm_memberships_delete",
+    Schema.Struct({
+      dm_channel_ref: DmChannelRefSchema,
+      user_ref: UserRefSchema,
+    })
+  ),
   dataVariant("presence_status_update", ChosenPresenceStatusDataSchema),
   dataVariant(
     "presence_typing_update",
@@ -331,6 +384,19 @@ export const WsReplySchema = Schema.Union([
   dataVariant("messages_get_by_text_channel", Schema.Array(MessageSchema)),
   dataVariant("messages_get_by_id", MessageSchema),
   dataVariant("messages_delete", MessageSchema),
+  dataVariant("dm_channels_create", DmChannelSchema),
+  dataVariant("dm_channels_get_by_id", DmChannelSchema),
+  dataVariant("dm_channels_update", DmChannelSchema),
+  dataVariant(
+    "dm_memberships_get_by_user",
+    Schema.Array(DmChannelMembershipSchema)
+  ),
+  dataVariant(
+    "dm_memberships_get_members_by_dm_channel",
+    Schema.Array(DmChannelMemberSchema)
+  ),
+  dataVariant("dm_memberships_upsert", FullDmChannelMembershipSchema),
+  unitVariant("dm_memberships_delete"),
   unitVariant("presence_status_update"),
   unitVariant("presence_typing_update"),
 ]);
@@ -367,6 +433,21 @@ export const WsUpdateSchema = Schema.Union([
     })
   ),
   dataVariant("message_upserted", MessageSchema),
+  dataVariant("dm_channel_upserted", DmChannelSchema),
+  dataVariant(
+    "dm_channel_deleted",
+    Schema.Struct({
+      dm_channel_ref: DmChannelRefSchema,
+    })
+  ),
+  dataVariant("dm_membership_upserted", FullDmChannelMembershipSchema),
+  dataVariant(
+    "dm_membership_deleted",
+    Schema.Struct({
+      dm_channel_ref: DmChannelRefSchema,
+      user_ref: UserRefSchema,
+    })
+  ),
   dataVariant("presence_status_updated", UserPresenceStatusSchema),
   dataVariant("chosen_presence_status_updated", ChosenPresenceStatusDataSchema),
   dataVariant("presence_typing_updated", ChannelTypingSchema),
@@ -483,6 +564,14 @@ export const REPLY_TYPE_BY_REQUEST_TYPE = {
   messages_get_by_text_channel: "messages_get_by_text_channel",
   messages_get_by_id: "messages_get_by_id",
   messages_delete: "messages_delete",
+  dm_channels_create: "dm_channels_create",
+  dm_channels_get_by_id: "dm_channels_get_by_id",
+  dm_channels_update: "dm_channels_update",
+  dm_memberships_get_by_user: "dm_memberships_get_by_user",
+  dm_memberships_get_members_by_dm_channel:
+    "dm_memberships_get_members_by_dm_channel",
+  dm_memberships_upsert: "dm_memberships_upsert",
+  dm_memberships_delete: "dm_memberships_delete",
   presence_status_update: "presence_status_update",
   presence_typing_update: "presence_typing_update",
 } as const satisfies Record<WsRequest["type"], WsReply["type"] | null>;
