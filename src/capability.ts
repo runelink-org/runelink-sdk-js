@@ -93,6 +93,17 @@ const capabilityVersion = {
     delete: "2026.11.27",
     events: "2026.11.27",
   },
+  dmChannels: {
+    create: "2026.11.30",
+    read: "2026.11.30",
+    update: "2026.11.30",
+    events: "2026.11.30",
+  },
+  dmMemberships: {
+    read: "2026.11.30",
+    write: "2026.11.30",
+    events: "2026.11.30",
+  },
   presence: {
     status: "2026.11.28",
     typing: "2026.11.28",
@@ -147,6 +158,17 @@ const capabilityVersions = {
     delete: [capabilityVersion.messages.delete],
     events: [capabilityVersion.messages.events],
   },
+  dmChannels: {
+    create: [capabilityVersion.dmChannels.create],
+    read: [capabilityVersion.dmChannels.read],
+    update: [capabilityVersion.dmChannels.update],
+    events: [capabilityVersion.dmChannels.events],
+  },
+  dmMemberships: {
+    read: [capabilityVersion.dmMemberships.read],
+    write: [capabilityVersion.dmMemberships.write],
+    events: [capabilityVersion.dmMemberships.events],
+  },
   presence: {
     status: [capabilityVersion.presence.status],
     typing: [capabilityVersion.presence.typing],
@@ -180,11 +202,18 @@ const clientWsCapabilityCatalog = freezeCapabilities({
   "messages.create": capabilityVersions.messages.create,
   "messages.read": capabilityVersions.messages.read,
   "messages.delete": capabilityVersions.messages.delete,
+  "dm-channels.create": capabilityVersions.dmChannels.create,
+  "dm-channels.read": capabilityVersions.dmChannels.read,
+  "dm-channels.update": capabilityVersions.dmChannels.update,
+  "dm-memberships.read": capabilityVersions.dmMemberships.read,
+  "dm-memberships.write": capabilityVersions.dmMemberships.write,
   "users.events": capabilityVersions.users.events,
   "memberships.events": capabilityVersions.memberships.events,
   "servers.events": capabilityVersions.servers.events,
   "channels.events": capabilityVersions.channels.events,
   "messages.events": capabilityVersions.messages.events,
+  "dm-channels.events": capabilityVersions.dmChannels.events,
+  "dm-memberships.events": capabilityVersions.dmMemberships.events,
   "presence.status": capabilityVersions.presence.status,
   "presence.typing": capabilityVersions.presence.typing,
 });
@@ -288,6 +317,23 @@ export function requestCapability(request: WsRequest): ClientWsCapabilityId {
     case "messages_delete": {
       return "messages.delete";
     }
+    case "dm_channels_create": {
+      return "dm-channels.create";
+    }
+    case "dm_channels_get_by_id": {
+      return "dm-channels.read";
+    }
+    case "dm_channels_update": {
+      return "dm-channels.update";
+    }
+    case "dm_memberships_get_by_user":
+    case "dm_memberships_get_members_by_dm_channel": {
+      return "dm-memberships.read";
+    }
+    case "dm_memberships_upsert":
+    case "dm_memberships_delete": {
+      return "dm-memberships.write";
+    }
     case "presence_status_update": {
       return "presence.status";
     }
@@ -317,6 +363,14 @@ export function updateCapability(update: WsUpdate): ClientWsCapabilityId {
     }
     case "message_upserted": {
       return "messages.events";
+    }
+    case "dm_channel_upserted":
+    case "dm_channel_deleted": {
+      return "dm-channels.events";
+    }
+    case "dm_membership_upserted":
+    case "dm_membership_deleted": {
+      return "dm-memberships.events";
     }
     case "presence_status_updated":
     case "chosen_presence_status_updated": {
