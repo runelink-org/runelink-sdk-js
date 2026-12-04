@@ -88,7 +88,7 @@ const capabilityVersion = {
   },
   messages: {
     update: "2026.11.27",
-    create: "2026.11.27",
+    create: "2026.12.04",
     read: "2026.11.27",
     delete: "2026.11.27",
     events: "2026.11.27",
