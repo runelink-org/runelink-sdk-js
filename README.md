@@ -81,6 +81,7 @@ Errors are `Schema.TaggedError` classes, so they can be handled with `Effect.cat
   - `RunelinkBadRequestError`: the host rejected the request as invalid
   - `RunelinkNotFoundError`: a resource the request names does not exist
   - `RunelinkConflictError`: the request conflicts with the resource's current state, such as an edit of an outdated version or a duplicate
+  - `RunelinkDuplicateMessageError`: the author already sent a message with the new message's `idempotency_key`, so it wasn't sent again. Its `messageRef` names the original message.
   - `RunelinkInternalError`: the host could not complete the request, such as when a peer host is unavailable, or replied with an error `code` the SDK does not know
 - `RunelinkConnectionError`: the websocket closed or could not open, with its close `code` and `reason`. For a `url` with credentials, a query, or a fragment, or one the SDK does not recognize, `cause` keeps only a short summary of what failed, since the socket's error may quote the URL.
 - `RunelinkIncompatibleHostError`: capability negotiation failed

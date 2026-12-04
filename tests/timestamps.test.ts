@@ -172,7 +172,6 @@ it("edit requests accept the original updated_at without conversion", () => {
 it("operations whose shapes changed use the new version", () => {
   for (const capability of [
     "messages.update",
-    "messages.create",
     "messages.read",
     "messages.delete",
     "messages.events",

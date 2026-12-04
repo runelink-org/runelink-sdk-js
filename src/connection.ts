@@ -36,6 +36,7 @@ import {
   RunelinkConflictError,
   RunelinkConnectionError,
   RunelinkDisconnectedError,
+  RunelinkDuplicateMessageError,
   RunelinkIncompatibleHostError,
   RunelinkInternalError,
   RunelinkInvalidRequestError,
@@ -66,6 +67,7 @@ import type {
   WsUpdate,
 } from "./protocol.js";
 import { hostClientWsUrl } from "./schema/host.js";
+import { MessageRefSchema } from "./schema/ref.js";
 import type { Host } from "./schema/host.js";
 
 const DEFAULT_RECONNECT_INITIAL_DELAY_MS = 1000;
@@ -109,6 +111,10 @@ const decodeUnparsedReply = Schema.decodeUnknownOption(
 );
 const decodeSupportedCapabilities = Schema.decodeUnknownSync(
   SupportedCapabilitiesSchema
+);
+// The `details` of a `duplicate_message` error
+const decodeDuplicateMessage = Schema.decodeUnknownOption(
+  Schema.Struct({ message_ref: MessageRefSchema })
 );
 
 export type Status =
@@ -348,7 +354,10 @@ function hostError(
   error: WsError,
   host: string,
   capability: string
-): RunelinkHostError | RunelinkUnsupportedCapabilityError {
+):
+  | RunelinkHostError
+  | RunelinkUnsupportedCapabilityError
+  | RunelinkProtocolError {
   const fields = { hostMessage: error.message, details: error.details };
   switch (error.code) {
     case "auth_error": {
@@ -362,6 +371,19 @@ function hostError(
     }
     case "conflict": {
       return new RunelinkConflictError(fields);
+    }
+    case "duplicate_message": {
+      return Option.match(decodeDuplicateMessage(error.details), {
+        onNone: () =>
+          new RunelinkProtocolError({
+            reason: "Invalid details in a duplicate_message error",
+          }),
+        onSome: ({ message_ref }) =>
+          new RunelinkDuplicateMessageError({
+            messageRef: message_ref,
+            ...fields,
+          }),
+      });
     }
     case "unsupported_capability": {
       return new RunelinkUnsupportedCapabilityError({

@@ -418,6 +418,35 @@ it.effect("error replies fail with the tagged error for their code", () =>
     }
   })
 );
+it.effect("duplicate message errors name the original message", () =>
+  Effect.gen(function* () {
+    const conn = yield* connection(base);
+    yield* conn.connect;
+    const socket = FakeSocket.last;
+    const messageRef = {
+      host: "localhost:7001",
+      id: "00000000-0000-4000-8000-000000000001",
+    };
+    const reply = Effect.fn("ConnectionTest.duplicateMessageReply")(function* (
+      details: unknown
+    ) {
+      const { fiber, id } = yield* pendingPing(conn, socket);
+      socket.error(id, {
+        code: "duplicate_message",
+        message: "Already sent",
+        details,
+      });
+      return yield* fiber.pipe(Fiber.join, Effect.flip);
+    });
+    const error = yield* reply({ message_ref: messageRef });
+    assert.equal(error._tag, "RunelinkDuplicateMessageError");
+    if (error._tag === "RunelinkDuplicateMessageError") {
+      assert.deepEqual(error.messageRef, messageRef);
+      assert.equal(error.message, "Already sent");
+    }
+    assert.equal((yield* reply(null))._tag, "RunelinkProtocolError");
+  })
+);
 it.effect("secure-only host connections never fall back to ws", () =>
   Effect.gen(function* () {
     const urls: string[] = [];

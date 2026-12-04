@@ -1,4 +1,5 @@
 import * as Schema from "effect/Schema";
+import { MessageRefSchema } from "./schema/ref.js";
 
 // The fields of an error reply from the host
 const hostErrorFields = {
@@ -54,6 +55,19 @@ export class RunelinkConflictError extends Schema.TaggedError<RunelinkConflictEr
 }
 
 /**
+ * The author already sent a message with the new message's idempotency key, so
+ * it wasn't sent again (`duplicate_message`). `messageRef` names the original.
+ */
+export class RunelinkDuplicateMessageError extends Schema.TaggedError<RunelinkDuplicateMessageError>()(
+  "RunelinkDuplicateMessageError",
+  { messageRef: MessageRefSchema, ...hostErrorFields }
+) {
+  override get message(): string {
+    return this.hostMessage;
+  }
+}
+
+/**
  * The host could not complete the request, such as when a peer host is
  * unavailable (`internal_error`), or replied with an error `code` this SDK
  * does not know.
@@ -77,6 +91,7 @@ export type RunelinkHostError =
   | RunelinkBadRequestError
   | RunelinkNotFoundError
   | RunelinkConflictError
+  | RunelinkDuplicateMessageError
   | RunelinkInternalError;
 
 /**

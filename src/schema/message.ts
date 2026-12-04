@@ -1,7 +1,7 @@
 import * as Schema from "effect/Schema";
 import { MetadataSchema } from "./metadata.js";
 import { HostSchema } from "./host.js";
-import { ExactStruct, NullDefault, Timestamp } from "./primitives.js";
+import { ExactStruct, NullDefault, Timestamp, Uuid } from "./primitives.js";
 import { MessageIdSchema, TextChannelIdSchema } from "./ref.js";
 import { UserRefSchema, UserSchema } from "./user.js";
 
@@ -38,11 +38,25 @@ export const MessageSchema = Schema.Union([
   DeletedMessageSchema,
 ]);
 
+// Chosen by a message's sender so that a retry can't create it twice. Each key
+// is used at most once on the text channel's host.
+export const MessageIdempotencyKeySchema = Uuid.pipe(
+  Schema.brand("MessageIdempotencyKey")
+);
+export type MessageIdempotencyKey = typeof MessageIdempotencyKeySchema.Type;
+
 export const NewMessageSchema = Schema.Struct({
   metadata: MetadataSchema.pipe(Schema.NullOr, Schema.optional),
   author: UserRefSchema,
   body: Schema.String,
   reply_to: MessageIdSchema.pipe(Schema.NullOr, Schema.optional),
+  // A retry with the same key fails with a `RunelinkDuplicateMessageError`
+  // instead of creating the message again, without comparing their contents.
+  // Never returned in messages.
+  idempotency_key: MessageIdempotencyKeySchema.pipe(
+    Schema.NullOr,
+    Schema.optional
+  ),
 });
 
 export type ActiveMessage = typeof ActiveMessageSchema.Type;
