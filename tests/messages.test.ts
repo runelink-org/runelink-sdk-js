@@ -117,13 +117,57 @@ it("message pages are requested with optional fields and say if there are more",
       `limit ${limit}`
     );
   }
+  for (const cursor of ["after", "around"] as const) {
+    const page = parseVariant(WsRequestSchema, {
+      type: "messages_get_by_text_channel",
+      data: { text_channel_ref, [cursor]: base.id },
+    });
+    assert.equal(page.data[cursor], base.id);
+  }
+  assert.equal(
+    ok(WsRequestSchema, {
+      type: "messages_get_by_text_channel",
+      data: { text_channel_ref, before: base.id, after: base.id },
+    }),
+    false
+  );
   const page = parseVariant(WsReplySchema, {
     type: "messages_get_by_text_channel",
     data: {
       messages: [{ ...base, body: "hello", deleted_at: null }],
-      has_more: true,
+      has_more_before: true,
+      has_more_after: false,
     },
   }).data;
   assert.equal(page.messages.length, 1);
-  assert.equal(page.has_more, true);
+  assert.equal(page.has_more_before, true);
+  assert.equal(page.has_more_after, false);
+});
+
+it("a reply's preview is optional and validates its content state", () => {
+  const reply = { ...base, body: "reply", deleted_at: null };
+  assert.equal(parse(MessageSchema, reply).reply_preview, null);
+  assert.deepEqual(
+    parse(MessageSchema, {
+      ...reply,
+      reply_preview: { author: null, body: "original", deleted_at: null },
+    }).reply_preview,
+    { author: null, body: "original", deleted_at: null }
+  );
+  assert.equal(
+    parse(MessageSchema, {
+      ...reply,
+      reply_preview: { author: null, body: null, deleted_at: base.updated_at },
+    }).reply_preview?.deleted_at,
+    base.updated_at
+  );
+  for (const preview of [
+    { author: null, body: null, deleted_at: null },
+    { author: null, body: "leaked", deleted_at: base.updated_at },
+  ]) {
+    assert.equal(
+      ok(MessageSchema, { ...reply, reply_preview: preview }),
+      false
+    );
+  }
 });

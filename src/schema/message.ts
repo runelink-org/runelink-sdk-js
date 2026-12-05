@@ -5,6 +5,22 @@ import { ExactStruct, NullDefault, Timestamp, Uuid } from "./primitives.js";
 import { MessageIdSchema, TextChannelIdSchema } from "./ref.js";
 import { UserRefSchema, UserSchema } from "./user.js";
 
+const replyPreviewFields = { author: Schema.NullOr(UserSchema) };
+
+// The message that a reply is to, as of when the reply was read
+export const MessageReplyPreviewSchema = Schema.Union([
+  Schema.Struct({
+    ...replyPreviewFields,
+    body: Schema.String,
+    deleted_at: Schema.Null,
+  }),
+  Schema.Struct({
+    ...replyPreviewFields,
+    body: Schema.Null,
+    deleted_at: Timestamp,
+  }),
+]);
+
 const messageFields = {
   metadata: MetadataSchema.pipe(Schema.NullOr, Schema.optional),
   id: MessageIdSchema,
@@ -14,6 +30,8 @@ const messageFields = {
   author: Schema.NullOr(UserSchema),
   // A message in the same text channel
   reply_to: Schema.NullOr(MessageIdSchema),
+  // Set whenever `reply_to` is, by hosts that send it
+  reply_preview: NullDefault(MessageReplyPreviewSchema),
   edited_at: NullDefault(Timestamp),
   created_at: Timestamp,
   // Preserve sub-millisecond precision for edit preconditions.
@@ -63,7 +81,9 @@ export const NewMessageSchema = Schema.Struct({
 export const MessagePageSchema = Schema.Struct({
   messages: Schema.Array(MessageSchema),
   // Whether the channel has messages before the oldest on this page
-  has_more: Schema.Boolean,
+  has_more_before: Schema.Boolean,
+  // Whether the channel has messages after the newest on this page
+  has_more_after: Schema.Boolean,
 });
 
 export type ActiveMessage = typeof ActiveMessageSchema.Type;
@@ -71,6 +91,7 @@ export type DeletedMessage = typeof DeletedMessageSchema.Type;
 export type Message = typeof MessageSchema.Type;
 export type NewMessage = typeof NewMessageSchema.Type;
 export type MessagePage = typeof MessagePageSchema.Type;
+export type MessageReplyPreview = typeof MessageReplyPreviewSchema.Type;
 
 export const MessageUpdateSchema = ExactStruct({
   body: Schema.String.pipe(Schema.NullOr, Schema.optional),
