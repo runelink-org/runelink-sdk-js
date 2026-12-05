@@ -89,7 +89,7 @@ const capabilityVersion = {
   messages: {
     update: "2026.11.27",
     create: "2026.12.04",
-    read: "2026.11.27",
+    read: "2026.12.05",
     delete: "2026.11.27",
     events: "2026.11.27",
   },
@@ -308,8 +308,6 @@ export function requestCapability(request: WsRequest): ClientWsCapabilityId {
     case "messages_create": {
       return "messages.create";
     }
-    case "messages_get_all":
-    case "messages_get_by_server":
     case "messages_get_by_text_channel":
     case "messages_get_by_id": {
       return "messages.read";
