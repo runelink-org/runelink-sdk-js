@@ -4,6 +4,7 @@ import {
   MessageSchema,
   NewMessageSchema,
   WsReplySchema,
+  WsRequestSchema,
   WsUpdateSchema,
 } from "../src/index.ts";
 import { parseVariant, parse, ok, roundTripJson } from "./schema-assertions.ts";
@@ -84,4 +85,45 @@ it("updated_at retains microseconds through parsing and serialization", () => {
     parse(MessageSchema, roundTripJson(message)).updated_at,
     timestamp
   );
+});
+
+it("message pages are requested with optional fields and say if there are more", () => {
+  const text_channel_ref = { host: "localhost", id: base.text_channel_id };
+  const latest = parseVariant(WsRequestSchema, {
+    type: "messages_get_by_text_channel",
+    data: { text_channel_ref },
+  });
+  assert.deepEqual(roundTripJson(latest.data), { text_channel_ref });
+  const older = parseVariant(WsRequestSchema, {
+    type: "messages_get_by_text_channel",
+    data: { text_channel_ref, before: base.id, limit: 20 },
+  });
+  assert.equal(older.data.before, base.id);
+  assert.equal(older.data.limit, 20);
+  for (const [limit, isValid] of [
+    [1, true],
+    [2 ** 32 - 1, true],
+    [0, false],
+    [-1, false],
+    [1.5, false],
+    [2 ** 32, false],
+  ] as const) {
+    assert.equal(
+      ok(WsRequestSchema, {
+        type: "messages_get_by_text_channel",
+        data: { text_channel_ref, limit },
+      }),
+      isValid,
+      `limit ${limit}`
+    );
+  }
+  const page = parseVariant(WsReplySchema, {
+    type: "messages_get_by_text_channel",
+    data: {
+      messages: [{ ...base, body: "hello", deleted_at: null }],
+      has_more: true,
+    },
+  }).data;
+  assert.equal(page.messages.length, 1);
+  assert.equal(page.has_more, true);
 });
