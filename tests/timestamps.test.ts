@@ -60,6 +60,7 @@ const message = {
   text_channel_id: channel.id,
   author: user,
   reply_to: null,
+  reply_preview: null,
   body: "Test message",
   created_at: timestamp,
   updated_at: timestamp,

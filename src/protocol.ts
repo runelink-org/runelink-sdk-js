@@ -265,16 +265,28 @@ export const WsRequestSchema = Schema.Union([
     "messages_get_by_text_channel",
     Schema.Struct({
       text_channel_ref: TextChannelRefSchema,
-      // Only messages before this one, which must be in the text channel.
-      // Without it, the page starts at the newest message.
+      // At most one cursor, a message in the text channel. Without one, the
+      // page ends at the newest message.
+      // Only messages before this one
       before: MessageIdSchema.pipe(Schema.optional),
+      // Only messages after this one
+      after: MessageIdSchema.pipe(Schema.optional),
+      // This message and the messages on either side of it
+      around: MessageIdSchema.pipe(Schema.optional),
       // At most this many messages, at least 1. Without it, the channel's host
       // picks a default, and it lowers limits above its maximum.
       limit: Schema.Finite.check(
         Schema.isUint32(),
         Schema.isGreaterThanOrEqualTo(1)
       ).pipe(Schema.optional),
-    })
+    }).check(
+      Schema.makeFilter(
+        (page) =>
+          [page.before, page.after, page.around].filter(
+            (cursor) => cursor !== undefined
+          ).length <= 1 || "Expected at most one of before, after, and around"
+      )
+    )
   ),
   dataVariant(
     "messages_get_by_id",
