@@ -59,10 +59,18 @@ export const NewMessageSchema = Schema.Struct({
   ),
 });
 
+// A page of a text channel's messages, newest first
+export const MessagePageSchema = Schema.Struct({
+  messages: Schema.Array(MessageSchema),
+  // Whether the channel has messages before the oldest on this page
+  has_more: Schema.Boolean,
+});
+
 export type ActiveMessage = typeof ActiveMessageSchema.Type;
 export type DeletedMessage = typeof DeletedMessageSchema.Type;
 export type Message = typeof MessageSchema.Type;
 export type NewMessage = typeof NewMessageSchema.Type;
+export type MessagePage = typeof MessagePageSchema.Type;
 
 export const MessageUpdateSchema = ExactStruct({
   body: Schema.String.pipe(Schema.NullOr, Schema.optional),

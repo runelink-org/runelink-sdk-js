@@ -19,6 +19,8 @@ import {
   NewDmChannelMembershipSchema,
   NewDmChannelSchema,
   JwksResponseSchema,
+  MessageIdSchema,
+  MessagePageSchema,
   MessageSchema,
   NewMessageSchema,
   NewServerMembershipSchema,
@@ -260,21 +262,18 @@ export const WsRequestSchema = Schema.Union([
     })
   ),
   dataVariant(
-    "messages_get_all",
-    Schema.Struct({
-      target_host: TargetHostSchema,
-    })
-  ),
-  dataVariant(
-    "messages_get_by_server",
-    Schema.Struct({
-      server_ref: ServerRefSchema,
-    })
-  ),
-  dataVariant(
     "messages_get_by_text_channel",
     Schema.Struct({
       text_channel_ref: TextChannelRefSchema,
+      // Only messages before this one, which must be in the text channel.
+      // Without it, the page starts at the newest message.
+      before: MessageIdSchema.pipe(Schema.optional),
+      // At most this many messages, at least 1. Without it, the channel's host
+      // picks a default, and it lowers limits above its maximum.
+      limit: Schema.Finite.check(
+        Schema.isUint32(),
+        Schema.isGreaterThanOrEqualTo(1)
+      ).pipe(Schema.optional),
     })
   ),
   dataVariant(
@@ -379,9 +378,7 @@ export const WsReplySchema = Schema.Union([
   dataVariant("channels_move", Schema.Array(ServerChannelSchema)),
   dataVariant("messages_update", MessageSchema),
   dataVariant("messages_create", MessageSchema),
-  dataVariant("messages_get_all", Schema.Array(MessageSchema)),
-  dataVariant("messages_get_by_server", Schema.Array(MessageSchema)),
-  dataVariant("messages_get_by_text_channel", Schema.Array(MessageSchema)),
+  dataVariant("messages_get_by_text_channel", MessagePageSchema),
   dataVariant("messages_get_by_id", MessageSchema),
   dataVariant("messages_delete", MessageSchema),
   dataVariant("dm_channels_create", DmChannelSchema),
@@ -559,8 +556,6 @@ export const REPLY_TYPE_BY_REQUEST_TYPE = {
   channels_move: "channels_move",
   messages_update: "messages_update",
   messages_create: "messages_create",
-  messages_get_all: "messages_get_all",
-  messages_get_by_server: "messages_get_by_server",
   messages_get_by_text_channel: "messages_get_by_text_channel",
   messages_get_by_id: "messages_get_by_id",
   messages_delete: "messages_delete",
