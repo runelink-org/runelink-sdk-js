@@ -3,7 +3,7 @@ import { MessageUpdateSchema } from "./schema/message.js";
 import { ServerUpdateSchema } from "./schema/server.js";
 import { ServerChannelUpdateSchema } from "./schema/channel.js";
 import { HostSchema } from "./schema/host.js";
-import { Uuid } from "./schema/primitives.js";
+import { Timestamp, Uuid } from "./schema/primitives.js";
 import {
   AuthTokenPasswordRequestSchema,
   AuthTokenRefreshRequestSchema,
@@ -265,14 +265,20 @@ export const WsRequestSchema = Schema.Union([
     "messages_get_by_text_channel",
     Schema.Struct({
       text_channel_ref: TextChannelRefSchema,
-      // At most one cursor, a message in the text channel. Without one, the
-      // page ends at the newest message.
+      // At most one cursor, a message in the text channel or a time. Without
+      // one, the page ends at the newest message.
       // Only messages before this one
       before: MessageIdSchema.pipe(Schema.optional),
       // Only messages after this one
       after: MessageIdSchema.pipe(Schema.optional),
       // This message and the messages on either side of it
       around: MessageIdSchema.pipe(Schema.optional),
+      // Only messages sent before this time
+      before_time: Timestamp.pipe(Schema.optional),
+      // Only messages sent at or after this time
+      after_time: Timestamp.pipe(Schema.optional),
+      // The messages on either side of this time
+      around_time: Timestamp.pipe(Schema.optional),
       // At most this many messages, at least 1. Without it, the channel's host
       // picks a default, and it lowers limits above its maximum.
       limit: Schema.Finite.check(
@@ -282,9 +288,15 @@ export const WsRequestSchema = Schema.Union([
     }).check(
       Schema.makeFilter(
         (page) =>
-          [page.before, page.after, page.around].filter(
-            (cursor) => cursor !== undefined
-          ).length <= 1 || "Expected at most one of before, after, and around"
+          [
+            page.before,
+            page.after,
+            page.around,
+            page.before_time,
+            page.after_time,
+            page.around_time,
+          ].filter((cursor) => cursor !== undefined).length <= 1 ||
+          "Expected at most one cursor"
       )
     )
   ),
