@@ -98,6 +98,8 @@ Connections reconnect with exponential backoff and jitter after a socket fails t
 
 Hosts send each socket the presence statuses and typing indicators it should know as soon as it authenticates, which can be before the authentication reply arrives. Drop those kept from an earlier socket before authenticating again, not when the reply arrives. Users with no status sent are offline, and channels with no typing indicator sent have no one typing. Send the channels the user is typing in again after authenticating, since a new socket starts with none. When the user leaves a server, drop its channels' typing indicators, since a host that sends them again on rejoining only sends channels with someone typing.
 
+Read positions are not sent on authenticating, and `read_positions_updated` only carries positions that move afterward, so fetch them with `read_positions_get_all` after authenticating again to catch up on any that moved while disconnected. Updates and replies can arrive out of order, including updates sent while a fetch is in flight, so keep the later of the positions you have for a text channel, using `compareMessagePositions`. A fetch leaves out the channels of servers and DM channels the user has left, and also those on peer hosts that can't be reached.
+
 Available options:
 
 - `autoReconnect`

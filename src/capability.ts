@@ -88,7 +88,7 @@ const capabilityVersion = {
   },
   messages: {
     update: "2026.11.27",
-    create: "2026.12.04",
+    create: "2026.12.06",
     read: "2026.12.05",
     delete: "2026.11.27",
     events: "2026.11.27",
@@ -107,6 +107,11 @@ const capabilityVersion = {
   presence: {
     status: "2026.11.28",
     typing: "2026.11.28",
+  },
+  readPositions: {
+    read: "2026.12.06",
+    write: "2026.12.06",
+    events: "2026.12.06",
   },
 } as const;
 
@@ -173,6 +178,11 @@ const capabilityVersions = {
     status: [capabilityVersion.presence.status],
     typing: [capabilityVersion.presence.typing],
   },
+  readPositions: {
+    read: [capabilityVersion.readPositions.read],
+    write: [capabilityVersion.readPositions.write],
+    events: [capabilityVersion.readPositions.events],
+  },
 };
 
 const clientWsCapabilityCatalog = freezeCapabilities({
@@ -216,6 +226,9 @@ const clientWsCapabilityCatalog = freezeCapabilities({
   "dm-memberships.events": capabilityVersions.dmMemberships.events,
   "presence.status": capabilityVersions.presence.status,
   "presence.typing": capabilityVersions.presence.typing,
+  "read-positions.read": capabilityVersions.readPositions.read,
+  "read-positions.write": capabilityVersions.readPositions.write,
+  "read-positions.events": capabilityVersions.readPositions.events,
 });
 
 export type ClientWsCapabilityId = keyof typeof clientWsCapabilityCatalog;
@@ -338,6 +351,13 @@ export function requestCapability(request: WsRequest): ClientWsCapabilityId {
     case "presence_typing_update": {
       return "presence.typing";
     }
+    case "read_positions_get_all":
+    case "read_positions_get_by_text_channel": {
+      return "read-positions.read";
+    }
+    case "read_positions_set": {
+      return "read-positions.write";
+    }
   }
 }
 
@@ -376,6 +396,9 @@ export function updateCapability(update: WsUpdate): ClientWsCapabilityId {
     }
     case "presence_typing_updated": {
       return "presence.typing";
+    }
+    case "read_positions_updated": {
+      return "read-positions.events";
     }
   }
 }
