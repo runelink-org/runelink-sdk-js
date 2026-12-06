@@ -28,6 +28,8 @@ import {
   NewServerSchema,
   NewUserSchema,
   OidcDiscoveryDocumentSchema,
+  ReadPositionSchema,
+  ReadPositionSummarySchema,
   MessageRefSchema,
   ServerChannelIdSchema,
   ServerChannelRefSchema,
@@ -259,6 +261,10 @@ export const WsRequestSchema = Schema.Union([
     Schema.Struct({
       text_channel_ref: TextChannelRefSchema,
       new_message: NewMessageSchema,
+      // Whether to also move the author's read position to the new message,
+      // which may happen after the reply, and only on a best-effort basis.
+      // Sending a message leaves it where it is otherwise.
+      mark_read: Schema.Boolean.pipe(Schema.optional),
     })
   ),
   dataVariant(
@@ -364,6 +370,21 @@ export const WsRequestSchema = Schema.Union([
       text_channel_refs: Schema.Array(TextChannelRefSchema),
     })
   ),
+  unitVariant("read_positions_get_all"),
+  dataVariant(
+    "read_positions_get_by_text_channel",
+    Schema.Struct({
+      text_channel_ref: TextChannelRefSchema,
+    })
+  ),
+  dataVariant(
+    "read_positions_set",
+    Schema.Struct({
+      // Marks this message and the ones before it read. Positions only move
+      // forward, so the reply is the later position if one is already set.
+      message_ref: MessageRefSchema,
+    })
+  ),
 ]);
 
 export const WsReplySchema = Schema.Union([
@@ -420,6 +441,12 @@ export const WsReplySchema = Schema.Union([
   unitVariant("dm_memberships_delete"),
   unitVariant("presence_status_update"),
   unitVariant("presence_typing_update"),
+  dataVariant(
+    "read_positions_get_all",
+    Schema.Array(ReadPositionSummarySchema)
+  ),
+  dataVariant("read_positions_get_by_text_channel", ReadPositionSummarySchema),
+  dataVariant("read_positions_set", ReadPositionSchema),
 ]);
 
 export const WsUpdateSchema = Schema.Union([
@@ -472,6 +499,8 @@ export const WsUpdateSchema = Schema.Union([
   dataVariant("presence_status_updated", UserPresenceStatusSchema),
   dataVariant("chosen_presence_status_updated", ChosenPresenceStatusDataSchema),
   dataVariant("presence_typing_updated", ChannelTypingSchema),
+  // The user's read positions that moved, sent to all of their clients
+  dataVariant("read_positions_updated", Schema.Array(ReadPositionSchema)),
 ]);
 
 export const WsRequestEnvelopeSchema = dataVariant(
@@ -593,6 +622,9 @@ export const REPLY_TYPE_BY_REQUEST_TYPE = {
   dm_memberships_delete: "dm_memberships_delete",
   presence_status_update: "presence_status_update",
   presence_typing_update: "presence_typing_update",
+  read_positions_get_all: "read_positions_get_all",
+  read_positions_get_by_text_channel: "read_positions_get_by_text_channel",
+  read_positions_set: "read_positions_set",
 } as const satisfies Record<WsRequest["type"], WsReply["type"] | null>;
 
 /** The reply to a request of the given type. */

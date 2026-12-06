@@ -4,6 +4,7 @@ export * from "./channel.js";
 export * from "./dm.js";
 export * from "./message.js";
 export * from "./presence.js";
+export * from "./read-position.js";
 export * from "./metadata.js";
 export * from "./host.js";
 export * from "./ref.js";
