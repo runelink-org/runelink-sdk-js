@@ -124,13 +124,28 @@ it("message pages are requested with optional fields and say if there are more",
     });
     assert.equal(page.data[cursor], base.id);
   }
-  assert.equal(
-    ok(WsRequestSchema, {
+  for (const cursor of ["before_time", "after_time", "around_time"] as const) {
+    const time = "2026-01-01T09:00:00+09:00";
+    const page = parseVariant(WsRequestSchema, {
       type: "messages_get_by_text_channel",
-      data: { text_channel_ref, before: base.id, after: base.id },
-    }),
-    false
-  );
+      data: { text_channel_ref, [cursor]: time },
+    });
+    assert.equal(page.data[cursor], time);
+  }
+  for (const data of [
+    { before: base.id, after: base.id },
+    { before: base.id, after_time: "2026-01-01T00:00:00Z" },
+    { around_time: "yesterday" },
+  ]) {
+    assert.equal(
+      ok(WsRequestSchema, {
+        type: "messages_get_by_text_channel",
+        data: { text_channel_ref, ...data },
+      }),
+      false,
+      JSON.stringify(data)
+    );
+  }
   const page = parseVariant(WsReplySchema, {
     type: "messages_get_by_text_channel",
     data: {
