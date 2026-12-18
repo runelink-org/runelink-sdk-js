@@ -2,7 +2,11 @@ import * as Schema from "effect/Schema";
 import { MetadataSchema } from "./metadata.js";
 import { HostSchema } from "./host.js";
 import { ExactStruct, NullDefault, Timestamp, Uuid } from "./primitives.js";
-import { MessageIdSchema, TextChannelIdSchema } from "./ref.js";
+import {
+  MessageIdSchema,
+  ServerThreadIdSchema,
+  TextChannelIdSchema,
+} from "./ref.js";
 import { UserRefSchema, UserSchema } from "./user.js";
 
 const replyPreviewFields = { author: Schema.NullOr(UserSchema) };
@@ -32,6 +36,10 @@ const messageFields = {
   reply_to: Schema.NullOr(MessageIdSchema),
   // Set whenever `reply_to` is, by hosts that send it
   reply_preview: NullDefault(MessageReplyPreviewSchema),
+  // The thread this message started, if it started one. Hosts don't send the
+  // message again when the thread is created or deleted, since
+  // `thread_upserted` and `thread_deleted` say so.
+  thread_id: NullDefault(ServerThreadIdSchema),
   edited_at: NullDefault(Timestamp),
   created_at: Timestamp,
   // Preserve sub-millisecond precision for edit preconditions.

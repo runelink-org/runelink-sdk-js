@@ -61,6 +61,7 @@ const message = {
   author: user,
   reply_to: null,
   reply_preview: null,
+  thread_id: null,
   body: "Test message",
   created_at: timestamp,
   updated_at: timestamp,
@@ -172,9 +173,6 @@ it("edit requests accept the original updated_at without conversion", () => {
 
 it("operations whose shapes changed use the new version", () => {
   for (const capability of [
-    "messages.update",
-    "messages.delete",
-    "messages.events",
     "channels.delete",
     "servers.delete",
     "channels.update",

@@ -115,6 +115,18 @@ Capability versions use CalVer: `YYYY.MM.DD`, with an optional `.N` revision for
 
 If the host rejects capability negotiation, or this client rejects the host's reply, the connection fails with `RunelinkIncompatibleHostError` and automatic reconnection stops, because retrying will not help until the host or client is updated. A host that does not finish negotiating within 5 seconds is retried normally.
 
+## Threads
+
+A user is in a thread while they have a read position in its text channel (`textChannelRefOf(thread)`). Marking a message read doesn't join a thread, and fails until the user joins. Drop read positions on `read_positions_deleted`, `thread_deleted`, and `channel_deleted`.
+
+`thread_upserted` isn't sent again for new messages, so keep a thread's other fields current from `message_upserted`:
+
+- A message after the thread's `latest_message`, by `compareMessagePositions`, is new: it becomes `latest_message` and adds one to `message_count`.
+- A message that becomes deleted takes one from `message_count`, and stays `latest_message` if it was.
+- The starter message, named by `starter_message_id`, is the thread's `starter_preview`.
+
+Use `threadTitle` to show an untitled thread by its starter message.
+
 ## Working with types and schemas
 
 The SDK exports Effect Schema schemas and their TypeScript types, so you can validate data at runtime and keep your app types aligned with the RuneLink protocol. Decode unknown data with `Schema.decodeUnknownEffect`, or `Schema.decodeUnknownSync` outside of Effect code.
