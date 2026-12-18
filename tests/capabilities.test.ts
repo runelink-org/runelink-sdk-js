@@ -109,7 +109,7 @@ function connection(welcome: object) {
   return RunelinkConnection.make({
     url: "ws://localhost:7000/ws",
     autoReconnect: false,
-    capabilities: { "messages.read": ["2026.12.05"], ping: [v1] },
+    capabilities: { "messages.read": ["2026.12.18"], ping: [v1] },
   }).pipe(
     Effect.provideService(
       Socket.WebSocketConstructor,
@@ -171,7 +171,7 @@ it.effect("malformed rejection partitions fail negotiation", () =>
     for (const rejected of [
       {},
       { ping: [], "messages.read": [] },
-      { "messages.read": ["2026.12.05"] },
+      { "messages.read": ["2026.12.18"] },
       { "messages.read": [], unknown: [] },
     ] as const) {
       yield* Effect.scoped(
@@ -499,14 +499,14 @@ it.effect(
       const conn = yield* RunelinkConnection.make({
         url: "ws://localhost:7000/ws",
         autoReconnect: false,
-        capabilities: { "messages.events": ["2026.11.27"] },
+        capabilities: { "messages.events": ["2026.12.18"] },
       }).pipe(
         Effect.provideService(
           Socket.WebSocketConstructor,
           () =>
             new FakeSocket({
               ...base,
-              capabilities: { "messages.events": "2026.11.27" },
+              capabilities: { "messages.events": "2026.12.18" },
             })
         )
       );

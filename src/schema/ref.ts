@@ -11,16 +11,23 @@ export const ServerChannelIdSchema = Uuid.pipe(Schema.brand("ServerChannelId"));
 export const TextChannelIdSchema = Uuid.pipe(Schema.brand("TextChannelId"));
 export const MessageIdSchema = Uuid.pipe(Schema.brand("MessageId"));
 export const DmChannelIdSchema = Uuid.pipe(Schema.brand("DmChannelId"));
+export const ServerThreadIdSchema = Uuid.pipe(Schema.brand("ServerThreadId"));
 
 export type ServerId = typeof ServerIdSchema.Type;
 export type ServerChannelId = typeof ServerChannelIdSchema.Type;
 export type TextChannelId = typeof TextChannelIdSchema.Type;
 export type MessageId = typeof MessageIdSchema.Type;
 export type DmChannelId = typeof DmChannelIdSchema.Type;
+export type ServerThreadId = typeof ServerThreadIdSchema.Type;
 
 /** The ID of a resource of any kind. */
 export type ResourceId =
-  ServerId | ServerChannelId | TextChannelId | MessageId | DmChannelId;
+  | ServerId
+  | ServerChannelId
+  | TextChannelId
+  | MessageId
+  | DmChannelId
+  | ServerThreadId;
 
 /**
  * A resource's owning host and its ID, which is only unique on that host.
@@ -40,12 +47,14 @@ export const ServerChannelRefSchema = resourceRefSchema(ServerChannelIdSchema);
 export const TextChannelRefSchema = resourceRefSchema(TextChannelIdSchema);
 export const MessageRefSchema = resourceRefSchema(MessageIdSchema);
 export const DmChannelRefSchema = resourceRefSchema(DmChannelIdSchema);
+export const ServerThreadRefSchema = resourceRefSchema(ServerThreadIdSchema);
 
 export type ServerRef = ResourceRef<ServerId>;
 export type ServerChannelRef = ResourceRef<ServerChannelId>;
 export type TextChannelRef = ResourceRef<TextChannelId>;
 export type MessageRef = ResourceRef<MessageId>;
 export type DmChannelRef = ResourceRef<DmChannelId>;
+export type ServerThreadRef = ResourceRef<ServerThreadId>;
 
 declare const resourceKeyId: unique symbol;
 
@@ -59,8 +68,8 @@ export type ResourceKey<Id extends ResourceId> = Brand.Branded<
 > & { readonly [resourceKeyId]: Id };
 
 /**
- * The key of a resource or reference. Servers, channels, and messages are
- * their own references.
+ * The key of a resource or reference. Servers, channels, threads, and
+ * messages are their own references.
  */
 export function resourceKey<Id extends ResourceId>(
   ref: ResourceRef<Id>

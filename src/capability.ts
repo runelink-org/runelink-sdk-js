@@ -87,11 +87,11 @@ const capabilityVersion = {
     events: "2026.11.27",
   },
   messages: {
-    update: "2026.11.27",
-    create: "2026.12.06",
-    read: "2026.12.05",
-    delete: "2026.11.27",
-    events: "2026.11.27",
+    update: "2026.12.18",
+    create: "2026.12.18",
+    read: "2026.12.18",
+    delete: "2026.12.18",
+    events: "2026.12.18",
   },
   dmChannels: {
     create: "2026.11.30",
@@ -109,9 +109,19 @@ const capabilityVersion = {
     typing: "2026.11.28",
   },
   readPositions: {
-    read: "2026.12.06",
-    write: "2026.12.06",
-    events: "2026.12.06",
+    read: "2026.12.18",
+    write: "2026.12.18",
+    events: "2026.12.18",
+  },
+  threads: {
+    create: "2026.12.18",
+    read: "2026.12.18",
+    update: "2026.12.18",
+    delete: "2026.12.18",
+    events: "2026.12.18",
+  },
+  threadMemberships: {
+    write: "2026.12.18",
   },
 } as const;
 
@@ -183,6 +193,16 @@ const capabilityVersions = {
     write: [capabilityVersion.readPositions.write],
     events: [capabilityVersion.readPositions.events],
   },
+  threads: {
+    create: [capabilityVersion.threads.create],
+    read: [capabilityVersion.threads.read],
+    update: [capabilityVersion.threads.update],
+    delete: [capabilityVersion.threads.delete],
+    events: [capabilityVersion.threads.events],
+  },
+  threadMemberships: {
+    write: [capabilityVersion.threadMemberships.write],
+  },
 };
 
 const clientWsCapabilityCatalog = freezeCapabilities({
@@ -229,6 +249,12 @@ const clientWsCapabilityCatalog = freezeCapabilities({
   "read-positions.read": capabilityVersions.readPositions.read,
   "read-positions.write": capabilityVersions.readPositions.write,
   "read-positions.events": capabilityVersions.readPositions.events,
+  "threads.create": capabilityVersions.threads.create,
+  "threads.read": capabilityVersions.threads.read,
+  "threads.update": capabilityVersions.threads.update,
+  "threads.delete": capabilityVersions.threads.delete,
+  "threads.events": capabilityVersions.threads.events,
+  "thread-memberships.write": capabilityVersions.threadMemberships.write,
 });
 
 export type ClientWsCapabilityId = keyof typeof clientWsCapabilityCatalog;
@@ -358,6 +384,24 @@ export function requestCapability(request: WsRequest): ClientWsCapabilityId {
     case "read_positions_set": {
       return "read-positions.write";
     }
+    case "threads_create": {
+      return "threads.create";
+    }
+    case "threads_get_by_server":
+    case "threads_get_by_channel":
+    case "threads_get_by_id": {
+      return "threads.read";
+    }
+    case "threads_update": {
+      return "threads.update";
+    }
+    case "threads_delete": {
+      return "threads.delete";
+    }
+    case "threads_join":
+    case "threads_leave": {
+      return "thread-memberships.write";
+    }
   }
 }
 
@@ -397,8 +441,13 @@ export function updateCapability(update: WsUpdate): ClientWsCapabilityId {
     case "presence_typing_updated": {
       return "presence.typing";
     }
-    case "read_positions_updated": {
+    case "read_positions_updated":
+    case "read_positions_deleted": {
       return "read-positions.events";
+    }
+    case "thread_upserted":
+    case "thread_deleted": {
+      return "threads.events";
     }
   }
 }

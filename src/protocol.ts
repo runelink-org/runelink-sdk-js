@@ -30,8 +30,15 @@ import {
   OidcDiscoveryDocumentSchema,
   ReadPositionSchema,
   ReadPositionSummarySchema,
+  CreatedServerThreadSchema,
+  NewServerThreadSchema,
+  ServerThreadIdSchema,
+  ServerThreadRefSchema,
+  ServerThreadSchema,
+  ServerThreadUpdateSchema,
   MessageRefSchema,
   ServerChannelIdSchema,
+  TextChannelIdSchema,
   ServerChannelRefSchema,
   ServerRefSchema,
   TextChannelRefSchema,
@@ -385,6 +392,64 @@ export const WsRequestSchema = Schema.Union([
       message_ref: MessageRefSchema,
     })
   ),
+  // Starts a thread, which its creator joins if it has a first message
+  dataVariant(
+    "threads_create",
+    Schema.Struct({
+      channel_ref: ServerChannelRefSchema,
+      new_thread: NewServerThreadSchema,
+    })
+  ),
+  // The threads in a server that aren't archived
+  dataVariant(
+    "threads_get_by_server",
+    Schema.Struct({
+      server_ref: ServerRefSchema,
+    })
+  ),
+  // Every thread beneath a channel, archived ones included, latest activity
+  // first
+  dataVariant(
+    "threads_get_by_channel",
+    Schema.Struct({
+      channel_ref: ServerChannelRefSchema,
+    })
+  ),
+  dataVariant(
+    "threads_get_by_id",
+    Schema.Struct({
+      thread_ref: ServerThreadRefSchema,
+    })
+  ),
+  dataVariant(
+    "threads_update",
+    Schema.Struct({
+      thread_ref: ServerThreadRefSchema,
+      thread_update: ServerThreadUpdateSchema,
+    })
+  ),
+  dataVariant(
+    "threads_delete",
+    Schema.Struct({
+      thread_ref: ServerThreadRefSchema,
+    })
+  ),
+  // Joins a thread, starting the user's read position at its latest message.
+  // Sending a message in a thread also joins it. Threads without messages
+  // can't be joined yet.
+  dataVariant(
+    "threads_join",
+    Schema.Struct({
+      thread_ref: ServerThreadRefSchema,
+    })
+  ),
+  // Leaves a thread, dropping the user's read position in it
+  dataVariant(
+    "threads_leave",
+    Schema.Struct({
+      thread_ref: ServerThreadRefSchema,
+    })
+  ),
 ]);
 
 export const WsReplySchema = Schema.Union([
@@ -447,6 +512,14 @@ export const WsReplySchema = Schema.Union([
   ),
   dataVariant("read_positions_get_by_text_channel", ReadPositionSummarySchema),
   dataVariant("read_positions_set", ReadPositionSchema),
+  dataVariant("threads_create", CreatedServerThreadSchema),
+  dataVariant("threads_get_by_server", Schema.Array(ServerThreadSchema)),
+  dataVariant("threads_get_by_channel", Schema.Array(ServerThreadSchema)),
+  dataVariant("threads_get_by_id", ServerThreadSchema),
+  dataVariant("threads_update", ServerThreadSchema),
+  unitVariant("threads_delete"),
+  unitVariant("threads_join"),
+  unitVariant("threads_leave"),
 ]);
 
 export const WsUpdateSchema = Schema.Union([
@@ -473,6 +546,7 @@ export const WsUpdateSchema = Schema.Union([
     })
   ),
   dataVariant("channel_upserted", ServerChannelSchema),
+  // The channel's threads and the read positions in them were deleted too
   dataVariant(
     "channel_deleted",
     Schema.Struct({
@@ -501,6 +575,26 @@ export const WsUpdateSchema = Schema.Union([
   dataVariant("presence_typing_updated", ChannelTypingSchema),
   // The user's read positions that moved, sent to all of their clients
   dataVariant("read_positions_updated", Schema.Array(ReadPositionSchema)),
+  // The user's read positions that were dropped because they left the
+  // threads that own their text channels, sent to all of their clients
+  dataVariant(
+    "read_positions_deleted",
+    Schema.Struct({
+      text_channel_refs: Schema.Array(TextChannelRefSchema),
+    })
+  ),
+  // Sent to every member of the thread's server
+  dataVariant("thread_upserted", ServerThreadSchema),
+  // The thread's text channel and the read positions in it were deleted too
+  dataVariant(
+    "thread_deleted",
+    Schema.Struct({
+      server_ref: ServerRefSchema,
+      channel_id: ServerChannelIdSchema,
+      thread_id: ServerThreadIdSchema,
+      text_channel_id: TextChannelIdSchema,
+    })
+  ),
 ]);
 
 export const WsRequestEnvelopeSchema = dataVariant(
@@ -625,6 +719,14 @@ export const REPLY_TYPE_BY_REQUEST_TYPE = {
   read_positions_get_all: "read_positions_get_all",
   read_positions_get_by_text_channel: "read_positions_get_by_text_channel",
   read_positions_set: "read_positions_set",
+  threads_create: "threads_create",
+  threads_get_by_server: "threads_get_by_server",
+  threads_get_by_channel: "threads_get_by_channel",
+  threads_get_by_id: "threads_get_by_id",
+  threads_update: "threads_update",
+  threads_delete: "threads_delete",
+  threads_join: "threads_join",
+  threads_leave: "threads_leave",
 } as const satisfies Record<WsRequest["type"], WsReply["type"] | null>;
 
 /** The reply to a request of the given type. */
