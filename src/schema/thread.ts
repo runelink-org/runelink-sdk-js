@@ -23,7 +23,8 @@ const UNTITLED_THREAD_TITLE_LENGTH = 100;
 // A conversation beneath a parent server channel, outside the category tree,
 // with its own text channel on the same host. Access follows its server.
 // Threads in text channels start from a message in the parent's text channel,
-// which stays there.
+// which stays there. In a forum, threads are posts, whose starter message is
+// sent along with the thread.
 export const ServerThreadSchema = Schema.Struct({
   metadata: MetadataSchema.pipe(Schema.NullOr, Schema.optional),
   id: ServerThreadIdSchema,
@@ -35,6 +36,9 @@ export const ServerThreadSchema = Schema.Struct({
   text_channel_id: TextChannelIdSchema,
   // The message in the parent's text channel that it started from, if any
   starter_message_id: Schema.NullOr(MessageIdSchema),
+  // When the starter message was sent, which places it in the parent's text
+  // channel along with its ID
+  starter_created_at: NullDefault(Timestamp),
   // The starter message as it is now, while it exists
   starter_preview: NullDefault(MessageReplyPreviewSchema),
   // Without one, clients show the start of the starter message instead
@@ -52,21 +56,94 @@ export const ServerThreadSchema = Schema.Struct({
   updated_at: Timestamp,
 });
 
-// A new thread beneath a parent server channel, started by the requesting
-// user. Threads in text channels need a starter message in the parent's text
-// channel, which can start only one thread.
+// A new thread beneath a parent server channel, started and joined by the
+// requesting user. Threads in text channels need a `starter_message_id` in the
+// parent's text channel, which can start only one thread. Posts in forums
+// need a `title` and a `starter_message`.
 export const NewServerThreadSchema = Schema.Struct({
   metadata: MetadataSchema.pipe(Schema.NullOr, Schema.optional),
   starter_message_id: MessageIdSchema.pipe(Schema.NullOr, Schema.optional),
+  // Sent in the parent's text channel along with the thread by its creator.
+  // Its idempotency key keeps retries from starting the thread twice.
+  starter_message: NewMessageSchema.pipe(Schema.NullOr, Schema.optional),
   title: Schema.String.pipe(Schema.NullOr, Schema.optional),
-  // Sent along with the thread by its creator
+  // Sent in the thread along with it by its creator, only in text channels
   first_message: NewMessageSchema.pipe(Schema.NullOr, Schema.optional),
 });
 
-// A thread that was just created, with its first message if one was sent
+// A thread that was just created, with the messages sent along with it
 export const CreatedServerThreadSchema = Schema.Struct({
   thread: ServerThreadSchema,
+  starter_message: NullDefault(MessageSchema),
   first_message: NullDefault(MessageSchema),
+});
+
+// What a page of threads is sorted by. `latest_activity`: when its latest
+// message was sent, or when it was created if it has none. `created`: when it
+// was created.
+export const ServerThreadSortSchema = Schema.Literals([
+  "latest_activity",
+  "created",
+]);
+
+export const SortDirectionSchema = Schema.Literals(["descending", "ascending"]);
+
+// Requires a thread page query's whole cursor or none of it, as hosts do,
+// also for schemas that spread the query's fields
+export const ThreadPageCursorCheck = Schema.makeFilter(
+  (page: {
+    readonly after_time?: string | null;
+    readonly after_id?: string | null;
+  }) =>
+    (page.after_time == null) === (page.after_id == null) ||
+    "A thread page cursor needs both after_time and after_id"
+);
+
+// Which page of the threads beneath a server channel to get, and how they are
+// sorted and filtered. Pages continue after the `next` cursor of the page
+// before them, with the same sorting and filters.
+export const ServerThreadPageQuerySchema = Schema.Struct({
+  // Defaults to latest activity
+  sort: ServerThreadSortSchema.pipe(Schema.optional),
+  // Defaults to descending, newest first
+  direction: SortDirectionSchema.pipe(Schema.optional),
+  // Only archived threads, or only those that aren't. Without it, both.
+  archived: Schema.Boolean.pipe(Schema.NullOr, Schema.optional),
+  // Only threads the requesting user is in, or only those they aren't.
+  // Without it, both.
+  joined: Schema.Boolean.pipe(Schema.NullOr, Schema.optional),
+  // Only threads with this text in their title, ignoring case. Blank text
+  // filters nothing.
+  title: Schema.String.pipe(Schema.NullOr, Schema.optional),
+  // Only threads started by users with this text in their username or display
+  // name, ignoring case. If it has an `@`, usernames are searched as
+  // `name@host`. Blank text filters nothing.
+  creator: Schema.String.pipe(Schema.NullOr, Schema.optional),
+  // Whether `creator` is a whole display name, username, `@host`, or
+  // `name@host`, rather than part of one. Defaults to false.
+  creator_exact: Schema.Boolean.pipe(Schema.optional),
+  // The cursor to continue after, both fields or neither
+  after_time: Timestamp.pipe(Schema.NullOr, Schema.optional),
+  after_id: ServerThreadIdSchema.pipe(Schema.NullOr, Schema.optional),
+  // At most this many threads, at least 1. Without it, the channel's host
+  // picks a default, and it lowers limits above its maximum.
+  limit: Schema.Finite.check(
+    Schema.isUint32(),
+    Schema.isGreaterThanOrEqualTo(1)
+  ).pipe(Schema.NullOr, Schema.optional),
+}).check(ThreadPageCursorCheck);
+
+// Where a page of threads ends: the sorted time and ID of its last thread
+export const ServerThreadPageCursorSchema = Schema.Struct({
+  after_time: Timestamp,
+  after_id: ServerThreadIdSchema,
+});
+
+// A page of threads beneath a server channel
+export const ServerThreadPageSchema = Schema.Struct({
+  threads: Schema.Array(ServerThreadSchema),
+  // Where the next page starts, unless this is the last
+  next: NullDefault(ServerThreadPageCursorSchema),
 });
 
 // Omitted fields are unchanged, and null clears the title or metadata.
@@ -75,13 +152,18 @@ export const ServerThreadUpdateSchema = ExactStruct({
   title: Schema.String.pipe(Schema.NullOr, Schema.optional),
   metadata: MetadataSchema.pipe(Schema.NullOr, Schema.optional),
   // Archives or reopens the thread
-  archived: Schema.Boolean.pipe(Schema.optional),
+  archived: Schema.Boolean.pipe(Schema.NullOr, Schema.optional),
 });
 
 export type ServerThread = typeof ServerThreadSchema.Type;
 export type NewServerThread = typeof NewServerThreadSchema.Type;
 export type CreatedServerThread = typeof CreatedServerThreadSchema.Type;
 export type ServerThreadUpdate = typeof ServerThreadUpdateSchema.Type;
+export type ServerThreadSort = typeof ServerThreadSortSchema.Type;
+export type SortDirection = typeof SortDirectionSchema.Type;
+export type ServerThreadPageQuery = typeof ServerThreadPageQuerySchema.Type;
+export type ServerThreadPageCursor = typeof ServerThreadPageCursorSchema.Type;
+export type ServerThreadPage = typeof ServerThreadPageSchema.Type;
 
 /**
  * The title to show for a thread: its own, or the first line of its starter

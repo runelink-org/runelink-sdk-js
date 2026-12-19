@@ -140,3 +140,89 @@ it("untitled threads show the first line of their starter message", () => {
     "Untitled thread"
   );
 });
+
+it("thread pages use the hosts' wire shapes", () => {
+  const request = {
+    type: "threads_get_by_channel" as const,
+    data: {
+      channel_ref: { host: "localhost", id: thread.parent_channel_id },
+      sort: "created",
+      direction: "ascending",
+      archived: false,
+      joined: true,
+      title: "export",
+      creator: "alice",
+      creator_exact: true,
+      after_time: thread.created_at,
+      after_id: thread.id,
+      limit: 25,
+    },
+  };
+  assert.deepEqual(parseVariant(WsRequestSchema, request).data, request.data);
+  // A cursor needs both fields, and missing ones may be null.
+  const { after_id: _, ...withoutId } = request.data;
+  assert.equal(ok(WsRequestSchema, { ...request, data: withoutId }), false);
+  assert.equal(
+    ok(WsRequestSchema, {
+      ...request,
+      data: { ...request.data, after_time: null, after_id: null, limit: null },
+    }),
+    true
+  );
+  const next = { after_time: thread.created_at, after_id: thread.id };
+  const first = parseVariant(WsReplySchema, {
+    type: "threads_get_by_channel",
+    data: { threads: [thread], next },
+  });
+  assert.deepEqual(first.data.next, next);
+  // The next page continues from it.
+  parseVariant(WsRequestSchema, {
+    ...request,
+    data: { ...request.data, ...first.data.next },
+  });
+  const last = parseVariant(WsReplySchema, {
+    type: "threads_get_by_channel",
+    data: { threads: [thread] },
+  });
+  assert.equal(last.data.next, null);
+});
+
+it("posts start with their starter message", () => {
+  // In the parent's text channel, just after the post's thread
+  const starter = {
+    ...firstMessage,
+    id: thread.starter_message_id,
+    text_channel_id: "0c8f3a51-9d0e-4b8e-a4d8-2f6c1f5e9b77",
+    created_at: "2026-12-18T23:05:34.196511Z",
+    updated_at: "2026-12-18T23:05:34.196511Z",
+    thread_id: threadId,
+  };
+  const post = {
+    ...thread,
+    starter_preview: { author: user, body: starter.body, deleted_at: null },
+    title: "Should we ship?",
+    starter_created_at: starter.created_at,
+    message_count: 0,
+    latest_message: null,
+  };
+  parseVariant(WsRequestSchema, {
+    type: "threads_create",
+    data: {
+      channel_ref: { host: "localhost", id: thread.parent_channel_id },
+      new_thread: {
+        title: "Should we ship?",
+        starter_message: {
+          author: { name: "alice", host: "localhost" },
+          body: starter.body,
+        },
+      },
+    },
+  });
+  const reply = parseVariant(WsReplySchema, {
+    type: "threads_create",
+    data: { thread: post, starter_message: starter },
+  });
+  assert.equal(reply.data.starter_message?.thread_id, threadId);
+  assert.equal(reply.data.thread.starter_created_at, starter.created_at);
+  assert.equal(reply.data.first_message, null);
+});

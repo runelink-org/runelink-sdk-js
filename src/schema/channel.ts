@@ -9,7 +9,11 @@ import {
   TextChannelIdSchema,
 } from "./ref.js";
 
-export const ServerChannelKindSchema = Schema.Literals(["text", "category"]);
+export const ServerChannelKindSchema = Schema.Literals([
+  "text",
+  "category",
+  "forum",
+]);
 
 const serverChannelFields = {
   metadata: MetadataSchema.pipe(Schema.NullOr, Schema.optional),
@@ -29,7 +33,9 @@ const serverChannelFields = {
 };
 
 // A channel in a server's category tree. Text channels own exactly one
-// underlying text channel; categories own none.
+// underlying text channel; categories own none. Forums hold posts, each a
+// titled thread created along with its starter message, and own one text
+// channel that holds only those starter messages.
 export const ServerChannelSchema = Schema.Union([
   Schema.Struct({
     ...serverChannelFields,
@@ -39,6 +45,11 @@ export const ServerChannelSchema = Schema.Union([
   Schema.Struct({
     ...serverChannelFields,
     kind: Schema.Literal("category"),
+  }),
+  Schema.Struct({
+    ...serverChannelFields,
+    kind: Schema.Literal("forum"),
+    text_channel_id: TextChannelIdSchema,
   }),
 ]);
 

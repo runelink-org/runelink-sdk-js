@@ -78,7 +78,8 @@ export const NewMessageSchema = Schema.Struct({
   reply_to: MessageIdSchema.pipe(Schema.NullOr, Schema.optional),
   // A retry with the same key fails with a `RunelinkDuplicateMessageError`
   // instead of creating the message again, without comparing their contents.
-  // Never returned in messages.
+  // Retrying a thread or post with the same key returns it instead. Never
+  // returned in messages.
   idempotency_key: MessageIdempotencyKeySchema.pipe(
     Schema.NullOr,
     Schema.optional

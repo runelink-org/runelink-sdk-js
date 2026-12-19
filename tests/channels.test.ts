@@ -23,9 +23,11 @@ const category = {
 it("flattened channel content validates in replies and events", () => {
   assert.ok(ok(ServerChannelSchema, category));
   assert.equal(ok(ServerChannelSchema, { ...category, kind: "text" }), false);
+  assert.equal(ok(ServerChannelSchema, { ...category, kind: "forum" }), false);
   for (const data of [
     category,
     { ...category, kind: "text", text_channel_id: category.id },
+    { ...category, kind: "forum", text_channel_id: category.id },
   ]) {
     assert.equal(
       parseVariant(WsReplySchema, { type: "channels_create", data }).data.kind,
