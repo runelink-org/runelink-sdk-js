@@ -443,8 +443,8 @@ export const WsRequestSchema = Schema.Union([
     })
   ),
   // Joins a thread, starting the user's read position at its latest message.
-  // Sending a message in a thread also joins it. Threads without messages
-  // can't be joined yet.
+  // Sending a message in a thread also joins it. Joining a thread without
+  // messages starts the position at no message.
   dataVariant(
     "threads_join",
     Schema.Struct({
@@ -582,7 +582,9 @@ export const WsUpdateSchema = Schema.Union([
   dataVariant("presence_status_updated", UserPresenceStatusSchema),
   dataVariant("chosen_presence_status_updated", ChosenPresenceStatusDataSchema),
   dataVariant("presence_typing_updated", ChannelTypingSchema),
-  // The user's read positions that moved, sent to all of their clients
+  // The user's read positions that moved or gained marks, sent to all of
+  // their clients. They may arrive out of order and leave out marks, so keep
+  // the later position with the marks of both that are after it.
   dataVariant("read_positions_updated", Schema.Array(ReadPositionSchema)),
   // The user's read positions that were dropped because they left the
   // threads that own their text channels, sent to all of their clients

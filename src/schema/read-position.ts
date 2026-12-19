@@ -1,6 +1,12 @@
+import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
-import { Timestamp } from "./primitives.js";
-import { MessageIdSchema, TextChannelRefSchema } from "./ref.js";
+import { NullDefault, Timestamp } from "./primitives.js";
+import {
+  MessageIdSchema,
+  ServerChannelIdSchema,
+  ServerThreadIdSchema,
+  TextChannelRefSchema,
+} from "./ref.js";
 
 /** Unread counts stop at this many messages. */
 export const UNREAD_COUNT_LIMIT = 100;
@@ -14,13 +20,27 @@ export const MessagePositionSchema = Schema.Struct({
   created_at: Timestamp,
 });
 
+// Messages read on their own after a read position, oldest first, which
+// hosts leave out when there are none
+const MarksSchema = Schema.Array(MessagePositionSchema).pipe(
+  Schema.withDecodingDefault(Effect.succeed([]))
+);
+
 /**
- * The latest message a user has read in a text channel. Only the user sees
- * their read positions, which their home host keeps and only moves forward.
+ * What a user has read in a text channel: every message up to the latest one
+ * they have read, and the messages after it that they read on their own. Only
+ * the user sees their read positions, which their home host keeps and only
+ * moves forward.
  */
 export const ReadPositionSchema = Schema.Struct({
   text_channel_ref: TextChannelRefSchema,
-  message: MessagePositionSchema,
+  // The latest message up to which they have read every message, or null
+  // before any, as in a thread they joined before it had messages. Marks are
+  // kept either way.
+  message: Schema.NullOr(MessagePositionSchema),
+  // The messages after `message` that they read on their own. Moving
+  // `message` past them drops them.
+  marks: MarksSchema,
 });
 
 /**
@@ -29,12 +49,20 @@ export const ReadPositionSchema = Schema.Struct({
  */
 export const ReadPositionSummarySchema = Schema.Struct({
   text_channel_ref: TextChannelRefSchema,
-  // The latest message the user has read, unless they have read none
+  // The server channel that owns the text channel, or the thread's parent
+  channel_id: NullDefault(ServerChannelIdSchema),
+  // The thread that owns the text channel, if one does
+  thread_id: NullDefault(ServerThreadIdSchema),
+  // The latest message up to which the user has read every message, or null
+  // before any
   read_message: Schema.NullOr(MessagePositionSchema),
+  // The messages after `read_message` that the user read on their own
+  read_marks: MarksSchema,
   // The channel's latest message, unless it has none
   latest_message: Schema.NullOr(MessagePositionSchema),
-  // The messages after the read position, leaving out deleted messages and
-  // the user's own, up to `UNREAD_COUNT_LIMIT`
+  // The unread messages after `read_message`, leaving out those in
+  // `read_marks`, deleted messages, and the user's own, up to
+  // `UNREAD_COUNT_LIMIT`
   unread_count: Schema.Finite.check(Schema.isUint32()),
 });
 
@@ -52,7 +80,8 @@ function positionTime(timestamp: string): [number, string] {
 
 /**
  * Orders message positions in a text channel as hosts do, by `created_at`,
- * then `id`. Read positions only move forward, so keep the later of two.
+ * then `id`. Read positions only move forward, so keep the later of two, with
+ * the marks of both that are after it.
  */
 export function compareMessagePositions(
   a: MessagePosition,

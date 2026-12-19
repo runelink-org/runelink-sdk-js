@@ -90,7 +90,47 @@ it("read position updates decode under the events capability", () => {
     data: [readPosition],
   });
   assert.equal(updateCapability(update), "read-positions.events");
-  assert.deepEqual(update.data, [readPosition]);
+  // Positions without marks leave them out
+  assert.deepEqual(update.data, [{ ...readPosition, marks: [] }]);
+});
+
+it("read positions may be at no message, with marks after them", () => {
+  const update = parseVariant(WsUpdateSchema, {
+    type: "read_positions_updated",
+    data: [
+      { text_channel_ref: textChannelRef, message: null, marks: [message] },
+    ],
+  });
+  assert.equal(update.data[0]?.message, null);
+  assert.deepEqual(update.data[0]?.marks, [message]);
+  const summary = parseVariant(WsReplySchema, {
+    type: "read_positions_get_by_text_channel",
+    data: {
+      text_channel_ref: textChannelRef,
+      channel_id: "0198f4d2-3c1a-7b6e-9f00-000000000004",
+      thread_id: "0198f4d2-3c1a-7b6e-9f00-000000000005",
+      read_message: null,
+      read_marks: [message],
+      latest_message: message,
+      unread_count: 0,
+    },
+  });
+  assert.equal(summary.data.channel_id, "0198f4d2-3c1a-7b6e-9f00-000000000004");
+  assert.equal(summary.data.thread_id, "0198f4d2-3c1a-7b6e-9f00-000000000005");
+  assert.deepEqual(summary.data.read_marks, [message]);
+  // Server channels' summaries have no thread, and DM channels' no channel
+  const dm = parseVariant(WsReplySchema, {
+    type: "read_positions_get_by_text_channel",
+    data: {
+      text_channel_ref: textChannelRef,
+      read_message: null,
+      latest_message: null,
+      unread_count: 0,
+    },
+  });
+  assert.equal(dm.data.channel_id, null);
+  assert.equal(dm.data.thread_id, null);
+  assert.deepEqual(dm.data.read_marks, []);
 });
 
 it("creating a message takes an optional mark_read", () => {
