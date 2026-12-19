@@ -176,13 +176,7 @@ it("operations whose shapes changed use the new version", () => {
   for (const capability of [
     "channels.delete",
     "servers.delete",
-    "channels.update",
-    "channels.create",
-    "channels.read",
-    "channels.events",
-    "channels.move",
     "servers.update",
-    "servers.read",
     "servers.events",
     "memberships.read",
     "memberships.write",

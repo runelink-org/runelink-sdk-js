@@ -75,17 +75,17 @@ const capabilityVersion = {
   servers: {
     update: "2026.11.27",
     create: "2026.11.26",
-    read: "2026.11.27",
+    read: "2026.12.19",
     delete: "2026.11.27",
     events: "2026.11.27",
   },
   channels: {
-    update: "2026.11.27",
-    create: "2026.11.27",
-    read: "2026.11.27",
+    update: "2026.12.19",
+    create: "2026.12.19",
+    read: "2026.12.19",
     delete: "2026.11.27",
-    move: "2026.11.27",
-    events: "2026.11.27",
+    move: "2026.12.19",
+    events: "2026.12.19",
   },
   messages: {
     update: "2026.12.18",
@@ -115,8 +115,8 @@ const capabilityVersion = {
     events: "2026.12.19",
   },
   threads: {
-    create: "2026.12.18",
-    read: "2026.12.18",
+    create: "2026.12.19",
+    read: "2026.12.19",
     update: "2026.12.18",
     delete: "2026.12.18",
     events: "2026.12.18",
@@ -387,7 +387,8 @@ export function requestCapability(request: WsRequest): ClientWsCapabilityId {
     case "read_positions_get_by_text_channel": {
       return "read-positions.read";
     }
-    case "read_positions_set": {
+    case "read_positions_set":
+    case "read_positions_mark": {
       return "read-positions.write";
     }
     case "threads_create": {

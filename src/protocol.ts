@@ -34,8 +34,11 @@ import {
   NewServerThreadSchema,
   ServerThreadIdSchema,
   ServerThreadRefSchema,
+  ServerThreadPageSchema,
   ServerThreadSchema,
   ServerThreadUpdateSchema,
+  ServerThreadPageQuerySchema,
+  ThreadPageCursorCheck,
   MessageRefSchema,
   ServerChannelIdSchema,
   TextChannelIdSchema,
@@ -400,7 +403,15 @@ export const WsRequestSchema = Schema.Union([
       message_ref: MessageRefSchema,
     })
   ),
-  // Starts a thread, which its creator joins if it has a first message
+  dataVariant(
+    "read_positions_mark",
+    Schema.Struct({
+      // Marks this message read on its own, unless the position is already
+      // past it. The reply is the position it ends up at.
+      message_ref: MessageRefSchema,
+    })
+  ),
+  // Starts a thread, which its creator joins
   dataVariant(
     "threads_create",
     Schema.Struct({
@@ -408,20 +419,23 @@ export const WsRequestSchema = Schema.Union([
       new_thread: NewServerThreadSchema,
     })
   ),
-  // The threads in a server that aren't archived
+  // The threads in a server that aren't archived, leaving out those in
+  // forums, which are listed by channel. `thread_upserted` updates still
+  // include posts, so lists of these check the parent's kind.
   dataVariant(
     "threads_get_by_server",
     Schema.Struct({
       server_ref: ServerRefSchema,
     })
   ),
-  // Every thread beneath a channel, archived ones included, latest activity
-  // first
+  // A page of the threads beneath a channel, sorted and filtered as the page
+  // fields say
   dataVariant(
     "threads_get_by_channel",
     Schema.Struct({
       channel_ref: ServerChannelRefSchema,
-    })
+      ...ServerThreadPageQuerySchema.fields,
+    }).check(ThreadPageCursorCheck)
   ),
   dataVariant(
     "threads_get_by_id",
@@ -436,6 +450,8 @@ export const WsRequestSchema = Schema.Union([
       thread_update: ServerThreadUpdateSchema,
     })
   ),
+  // Deletes a thread and its messages. A post's starter message goes with it,
+  // and its creator can delete it too.
   dataVariant(
     "threads_delete",
     Schema.Struct({
@@ -521,9 +537,10 @@ export const WsReplySchema = Schema.Union([
   ),
   dataVariant("read_positions_get_by_text_channel", ReadPositionSummarySchema),
   dataVariant("read_positions_set", ReadPositionSchema),
+  dataVariant("read_positions_mark", ReadPositionSchema),
   dataVariant("threads_create", CreatedServerThreadSchema),
   dataVariant("threads_get_by_server", Schema.Array(ServerThreadSchema)),
-  dataVariant("threads_get_by_channel", Schema.Array(ServerThreadSchema)),
+  dataVariant("threads_get_by_channel", ServerThreadPageSchema),
   dataVariant("threads_get_by_id", ServerThreadSchema),
   dataVariant("threads_update", ServerThreadSchema),
   unitVariant("threads_delete"),
@@ -731,6 +748,7 @@ export const REPLY_TYPE_BY_REQUEST_TYPE = {
   read_positions_get_all: "read_positions_get_all",
   read_positions_get_by_text_channel: "read_positions_get_by_text_channel",
   read_positions_set: "read_positions_set",
+  read_positions_mark: "read_positions_mark",
   threads_create: "threads_create",
   threads_get_by_server: "threads_get_by_server",
   threads_get_by_channel: "threads_get_by_channel",
