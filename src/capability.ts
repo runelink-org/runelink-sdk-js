@@ -110,9 +110,9 @@ const capabilityVersion = {
     typing: "2026.11.28",
   },
   readPositions: {
-    read: "2026.12.18",
-    write: "2026.12.18",
-    events: "2026.12.18",
+    read: "2026.12.19",
+    write: "2026.12.19",
+    events: "2026.12.19",
   },
   threads: {
     create: "2026.12.18",
@@ -122,7 +122,7 @@ const capabilityVersion = {
     events: "2026.12.18",
   },
   threadMemberships: {
-    write: "2026.12.18",
+    write: "2026.12.19",
   },
 } as const;
 
