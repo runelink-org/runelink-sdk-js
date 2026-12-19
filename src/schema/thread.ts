@@ -41,7 +41,7 @@ export const ServerThreadSchema = Schema.Struct({
   title: NullDefault(Schema.String),
   // Who started it, unless they were deleted
   creator: Schema.NullOr(UserSchema),
-  // Archived threads take no new messages until they are reopened
+  // A new message in an archived thread reopens it
   archived_at: Schema.NullOr(Timestamp),
   // Its messages that aren't deleted, as of when it was read
   message_count: Schema.Finite.check(Schema.isUint32()),
