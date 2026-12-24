@@ -53,6 +53,7 @@ import {
   UserPresenceStatusSchema,
   UserRefSchema,
   UserSchema,
+  UserUpdateSchema,
 } from "./schema/index.js";
 import {
   CapabilityHelloSchema,
@@ -133,6 +134,13 @@ export const WsRequestSchema = Schema.Union([
     Schema.Struct({
       user_ref: UserRefSchema,
       target_host: TargetHostSchema,
+    })
+  ),
+  dataVariant(
+    "users_update",
+    Schema.Struct({
+      user_ref: UserRefSchema,
+      user_update: UserUpdateSchema,
     })
   ),
   dataVariant(
@@ -464,6 +472,7 @@ export const WsReplySchema = Schema.Union([
   dataVariant("users_get_all", Schema.Array(UserSchema)),
   dataVariant("users_get_by_ref", UserSchema),
   dataVariant("users_get_associated_hosts", Schema.Array(HostSchema)),
+  dataVariant("users_update", UserSchema),
   unitVariant("users_delete"),
   dataVariant("memberships_get_by_user", Schema.Array(ServerMembershipSchema)),
   dataVariant(
@@ -682,6 +691,7 @@ export const REPLY_TYPE_BY_REQUEST_TYPE = {
   users_get_all: "users_get_all",
   users_get_by_ref: "users_get_by_ref",
   users_get_associated_hosts: "users_get_associated_hosts",
+  users_update: "users_update",
   users_delete: "users_delete",
   memberships_get_by_user: "memberships_get_by_user",
   memberships_get_members_by_server: "memberships_get_members_by_server",

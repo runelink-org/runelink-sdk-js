@@ -63,8 +63,9 @@ const capabilityVersion = {
   users: {
     create: "2026.10.16",
     read: "2026.10.16",
+    update: "2026.12.24",
     delete: "2026.10.16",
-    events: "2026.10.16",
+    events: "2026.12.24",
   },
   memberships: {
     read: "2026.11.27",
@@ -143,6 +144,7 @@ const capabilityVersions = {
   users: {
     create: [capabilityVersion.users.create],
     read: [capabilityVersion.users.read],
+    update: [capabilityVersion.users.update],
     delete: [capabilityVersion.users.delete],
     events: [capabilityVersion.users.events],
   },
@@ -216,6 +218,7 @@ const clientWsCapabilityCatalog = freezeCapabilities({
   "auth.register-client": capabilityVersions.auth.registerClient,
   "users.create": capabilityVersions.users.create,
   "users.read": capabilityVersions.users.read,
+  "users.update": capabilityVersions.users.update,
   "users.delete": capabilityVersions.users.delete,
   "memberships.read": capabilityVersions.memberships.read,
   "memberships.write": capabilityVersions.memberships.write,
@@ -297,6 +300,9 @@ export function requestCapability(request: WsRequest): ClientWsCapabilityId {
     case "users_get_by_ref":
     case "users_get_associated_hosts": {
       return "users.read";
+    }
+    case "users_update": {
+      return "users.update";
     }
     case "users_delete": {
       return "users.delete";
