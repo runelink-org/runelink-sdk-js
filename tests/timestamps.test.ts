@@ -21,6 +21,7 @@ const timestamp = "2026-10-28T12:00:00.123456789Z";
 const user = {
   name: "test",
   host: "localhost",
+  display_name: null,
   role: "admin",
   created_at: timestamp,
   updated_at: timestamp,
