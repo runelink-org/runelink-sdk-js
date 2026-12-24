@@ -1,6 +1,6 @@
 {
   "name": "@runelink/sdk",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "Runelink SDK for JavaScript/TypeScript",
   "type": "module",
   "main": "./dist/index.cjs",
