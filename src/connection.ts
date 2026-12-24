@@ -75,6 +75,10 @@ const DEFAULT_RECONNECT_MAX_DELAY_MS = 30_000;
 const DEFAULT_RECONNECT_BACKOFF_MULTIPLIER = 2;
 const DEFAULT_RECONNECT_JITTER_RATIO = 0.2;
 const NEGOTIATION_TIMEOUT = "5 seconds";
+// How often to ping the host, and how long it may then send nothing before its
+// socket counts as closed. A host can take 45 seconds to reply to a ping, while
+// an earlier request waits on a peer host.
+const PING_INTERVAL = "1 minute";
 // Close code the host sends when capability negotiation fails
 const PROTOCOL_ERROR_CLOSE_CODE = 1002;
 // Close code browsers report for sockets that fail without a close frame
@@ -682,14 +686,46 @@ export const make = Effect.fn("RunelinkConnection.make")(function* (
         return "connected";
       });
       settleReady(Exit.void);
-      // The frames that arrived with the welcome are the first batch
-      let batch: readonly (string | Uint8Array)[] = frames;
-      while (true) {
-        for (const frame of batch) {
-          yield* handleFrame(active, frame);
+      let received = true;
+      const read = Effect.gen(function* () {
+        // The frames that arrived with the welcome are the first batch
+        let batch: readonly (string | Uint8Array)[] = frames;
+        while (true) {
+          for (const frame of batch) {
+            yield* handleFrame(active, frame);
+          }
+          batch = yield* reader.pull.pipe(Effect.mapError(attemptClosed));
+          received = true;
         }
-        batch = yield* reader.pull.pipe(Effect.mapError(attemptClosed));
-      }
+      });
+      // Browsers hide the pings that hosts send
+      const ping = Effect.gen(function* () {
+        while (true) {
+          yield* Effect.sleep(PING_INTERVAL);
+          if (!received) {
+            return yield* Effect.fail<AttemptEnd>({
+              error: new RunelinkConnectionError({
+                code: ABNORMAL_CLOSE_CODE,
+                reason: "The host stopped responding",
+              }),
+            });
+          }
+          received = false;
+          // Uses the platform randomUUID, like other requests
+          // @effect-diagnostics-next-line cryptoRandomUUIDInEffect:off
+          const requestId = crypto.randomUUID();
+          // Nothing waits for its reply, like an abandoned request
+          active.pending.set(requestId, null);
+          const text = yield* encodeJson({
+            type: "request",
+            data: { request_id: requestId, request: { type: "ping" } },
+          }).pipe(Effect.orDie);
+          yield* active.write(text).pipe(Effect.ignore);
+        }
+      });
+      return yield* Object.hasOwn(active.negotiated, "ping")
+        ? Effect.raceFirst(read, ping)
+        : read;
     }).pipe(
       Effect.ensuring(
         Effect.sync(() => {
