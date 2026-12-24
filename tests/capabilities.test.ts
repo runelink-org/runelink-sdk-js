@@ -8,6 +8,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as Socket from "effect/socket/Socket";
 import * as Stream from "effect/Stream";
+import * as TestClock from "effect/testing/TestClock";
 import {
   describeCapabilityIssue,
   RunelinkConnection,
@@ -356,6 +357,26 @@ it.effect(
       const error = yield* request.fiber.pipe(Fiber.join, Effect.flip);
       assert.equal(error.message, "WebSocket closed (4000): bye");
     })
+);
+it.effect("hosts that stop responding count as disconnected", () =>
+  Effect.gen(function* () {
+    const conn = yield* connection(base);
+    yield* conn.connect;
+    const socket = FakeSocket.last;
+    const { fiber } = yield* pendingPing(conn, socket);
+
+    yield* TestClock.adjust("1 minute");
+    socket.reply(socket.requests[1], { type: "pong" });
+    yield* TestClock.adjust("1 minute");
+    // The request, and a ping each minute that the host responded
+    assert.equal(socket.requests.length, 3);
+    yield* TestClock.adjust("1 minute");
+    const error = yield* fiber.pipe(Fiber.join, Effect.flip);
+    assert.equal(
+      error.message,
+      "WebSocket closed (1006): The host stopped responding"
+    );
+  })
 );
 it.effect(
   "requests that may not connect fail instead of opening a socket",
