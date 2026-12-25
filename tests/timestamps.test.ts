@@ -8,6 +8,7 @@ import {
   MessageSchema,
   MessageUpdateSchema,
   ServerChannelSchema,
+  DocumentUpdateSchema,
   ServerChannelUpdateSchema,
   ServerMemberSchema,
   ServerMembershipSchema,
@@ -166,6 +167,7 @@ it("edit requests accept the original updated_at without conversion", () => {
   for (const [schema, fields] of [
     [MessageUpdateSchema, { body: "Edited message" }],
     [ServerChannelUpdateSchema, { title: "Edited channel" }],
+    [DocumentUpdateSchema, { body: "Edited document" }],
     [ServerUpdateSchema, { description: "Edited description" }],
   ] as const) {
     assert.equal(

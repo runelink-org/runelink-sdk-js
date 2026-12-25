@@ -79,7 +79,7 @@ const capabilityVersion = {
   servers: {
     update: "2026.12.25",
     create: "2026.12.25",
-    read: "2026.12.25",
+    read: "2026.12.26",
     delete: "2026.11.27",
     events: "2026.12.25",
   },
@@ -92,12 +92,12 @@ const capabilityVersion = {
     write: "2026.12.25",
   },
   channels: {
-    update: "2026.12.19",
-    create: "2026.12.19",
-    read: "2026.12.19",
+    update: "2026.12.26",
+    create: "2026.12.26",
+    read: "2026.12.26",
     delete: "2026.11.27",
-    move: "2026.12.19",
-    events: "2026.12.19",
+    move: "2026.12.26",
+    events: "2026.12.26",
   },
   messages: {
     update: "2026.12.18",
@@ -389,7 +389,8 @@ export function requestCapability(request: WsRequest): ClientWsCapabilityId {
     case "bans_delete": {
       return "server-bans.write";
     }
-    case "channels_update": {
+    case "channels_update":
+    case "channels_update_document": {
       return "channels.update";
     }
     case "channels_create": {
@@ -397,7 +398,8 @@ export function requestCapability(request: WsRequest): ClientWsCapabilityId {
     }
     case "channels_get_all":
     case "channels_get_by_server":
-    case "channels_get_by_id": {
+    case "channels_get_by_id":
+    case "channels_get_document": {
       return "channels.read";
     }
     case "channels_delete": {
