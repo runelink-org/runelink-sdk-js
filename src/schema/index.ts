@@ -4,6 +4,7 @@ export * from "./ban.js";
 export * from "./channel.js";
 export * from "./dm.js";
 export * from "./invite.js";
+export * from "./login.js";
 export * from "./message.js";
 export * from "./presence.js";
 export * from "./read-position.js";
