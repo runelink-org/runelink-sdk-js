@@ -6,19 +6,39 @@ import { ExactStruct, NullDefault, Timestamp } from "./primitives.js";
 import { ServerIdSchema, ServerRefSchema } from "./ref.js";
 import { UserRefSchema, UserSchema } from "./user.js";
 
+// Anyone can look up and join a public server. Only members can look up a
+// private one, and joining it takes an invite.
+export const ServerVisibilitySchema = Schema.Literals(["public", "private"]);
+
 export const ServerSchema = Schema.Struct({
   id: ServerIdSchema,
   host: HostSchema,
   title: Schema.String,
   description: NullDefault(Schema.String),
+  visibility: ServerVisibilitySchema,
+  // Whether its host lists a preview of it to people who aren't in it.
+  discoverable: Schema.Boolean,
   created_at: Timestamp,
   // Preserve sub-millisecond precision for edit preconditions.
   updated_at: Timestamp,
 });
 
+// What people who aren't in a server see of it, if it is public or
+// discoverable or they have an invite.
+export const ServerPreviewSchema = Schema.Struct({
+  id: ServerIdSchema,
+  host: HostSchema,
+  title: Schema.String,
+  description: NullDefault(Schema.String),
+  visibility: ServerVisibilitySchema,
+});
+
 export const NewServerSchema = Schema.Struct({
   title: Schema.String,
   description: Schema.String.pipe(Schema.NullOr, Schema.optional),
+  visibility: ServerVisibilitySchema,
+  // Defaults to whether the server is public.
+  discoverable: Schema.optional(Schema.Boolean),
   // Also create the default channels: a "general" text channel.
   default_channels: Schema.optional(Schema.Boolean),
 });
@@ -58,7 +78,8 @@ export const ServerMemberSchema = Schema.Struct({
 export const NewServerMembershipSchema = Schema.Struct({
   user_ref: UserRefSchema,
   server_ref: ServerRefSchema,
-  role: ServerRoleSchema,
+  // Needed to join a private server.
+  invite_code: Schema.optional(Schema.String),
 });
 
 export const ServerMembershipUpdateSchema = ExactStruct({
@@ -66,6 +87,8 @@ export const ServerMembershipUpdateSchema = ExactStruct({
 });
 
 export type Server = typeof ServerSchema.Type;
+export type ServerVisibility = typeof ServerVisibilitySchema.Type;
+export type ServerPreview = typeof ServerPreviewSchema.Type;
 export type NewServer = typeof NewServerSchema.Type;
 export type ServerWithChannels = typeof ServerWithChannelsSchema.Type;
 export type ServerRole = typeof ServerRoleSchema.Type;
@@ -75,5 +98,11 @@ export type ServerMember = typeof ServerMemberSchema.Type;
 export type NewServerMembership = typeof NewServerMembershipSchema.Type;
 export type ServerMembershipUpdate = typeof ServerMembershipUpdateSchema.Type;
 
-export const ServerUpdateSchema = ExactStruct(detailsUpdateFields);
+export const ServerUpdateSchema = ExactStruct({
+  ...detailsUpdateFields,
+  // Changing it also resets `discoverable` to its default unless that is given
+  // too.
+  visibility: Schema.optional(ServerVisibilitySchema),
+  discoverable: Schema.optional(Schema.Boolean),
+});
 export type ServerUpdate = typeof ServerUpdateSchema.Type;

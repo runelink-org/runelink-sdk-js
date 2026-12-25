@@ -62,22 +62,30 @@ const capabilityVersion = {
   },
   users: {
     create: "2026.10.16",
-    read: "2026.10.16",
+    read: "2026.12.25",
     update: "2026.12.24",
     delete: "2026.10.16",
     events: "2026.12.24",
   },
   memberships: {
-    read: "2026.11.27",
+    read: "2026.12.25",
     write: "2026.12.25",
-    events: "2026.11.27",
+    events: "2026.12.25",
   },
   servers: {
-    update: "2026.11.27",
-    create: "2026.11.26",
-    read: "2026.12.19",
+    update: "2026.12.25",
+    create: "2026.12.25",
+    read: "2026.12.25",
     delete: "2026.11.27",
-    events: "2026.11.27",
+    events: "2026.12.25",
+  },
+  serverInvites: {
+    read: "2026.12.25",
+    write: "2026.12.25",
+  },
+  serverBans: {
+    read: "2026.12.25",
+    write: "2026.12.25",
   },
   channels: {
     update: "2026.12.19",
@@ -160,6 +168,14 @@ const capabilityVersions = {
     delete: [capabilityVersion.servers.delete],
     events: [capabilityVersion.servers.events],
   },
+  serverInvites: {
+    read: [capabilityVersion.serverInvites.read],
+    write: [capabilityVersion.serverInvites.write],
+  },
+  serverBans: {
+    read: [capabilityVersion.serverBans.read],
+    write: [capabilityVersion.serverBans.write],
+  },
   channels: {
     update: [capabilityVersion.channels.update],
     create: [capabilityVersion.channels.create],
@@ -226,6 +242,10 @@ const clientWsCapabilityCatalog = freezeCapabilities({
   "servers.create": capabilityVersions.servers.create,
   "servers.read": capabilityVersions.servers.read,
   "servers.delete": capabilityVersions.servers.delete,
+  "server-invites.read": capabilityVersions.serverInvites.read,
+  "server-invites.write": capabilityVersions.serverInvites.write,
+  "server-bans.read": capabilityVersions.serverBans.read,
+  "server-bans.write": capabilityVersions.serverBans.write,
   "channels.update": capabilityVersions.channels.update,
   "channels.create": capabilityVersions.channels.create,
   "channels.read": capabilityVersions.channels.read,
@@ -297,8 +317,7 @@ export function requestCapability(request: WsRequest): ClientWsCapabilityId {
       return "users.create";
     }
     case "users_get_all":
-    case "users_get_by_ref":
-    case "users_get_associated_hosts": {
+    case "users_get_by_ref": {
       return "users.read";
     }
     case "users_update": {
@@ -324,12 +343,28 @@ export function requestCapability(request: WsRequest): ClientWsCapabilityId {
       return "servers.create";
     }
     case "servers_get_all":
+    case "servers_get_preview":
     case "servers_get_by_id":
     case "servers_get_with_channels": {
       return "servers.read";
     }
     case "servers_delete": {
       return "servers.delete";
+    }
+    case "invites_get_by_server": {
+      return "server-invites.read";
+    }
+    case "invites_create":
+    case "invites_update":
+    case "invites_revoke": {
+      return "server-invites.write";
+    }
+    case "bans_get_by_server": {
+      return "server-bans.read";
+    }
+    case "bans_create":
+    case "bans_delete": {
+      return "server-bans.write";
     }
     case "channels_update": {
       return "channels.update";

@@ -24,6 +24,7 @@ import {
   MessagePageSchema,
   MessageSchema,
   NewMessageSchema,
+  NewServerInviteSchema,
   NewServerMembershipSchema,
   ServerMembershipUpdateSchema,
   NewServerChannelSchema,
@@ -49,8 +50,13 @@ import {
   TextChannelRefSchema,
   ServerChannelMoveSchema,
   ServerChannelSchema,
+  ServerBanSchema,
+  ServerBanTargetSchema,
+  ServerInviteSchema,
+  ServerInviteUpdateSchema,
   ServerMemberSchema,
   ServerMembershipSchema,
+  ServerPreviewSchema,
   ServerSchema,
   ServerWithChannelsSchema,
   SignupRequestSchema,
@@ -122,23 +128,11 @@ export const WsRequestSchema = Schema.Union([
   unitVariant("auth_userinfo"),
   unitVariant("auth_register_client"),
   dataVariant("users_create", NewUserSchema),
-  dataVariant(
-    "users_get_all",
-    Schema.Struct({
-      target_host: TargetHostSchema,
-    })
-  ),
+  unitVariant("users_get_all"),
   dataVariant(
     "users_get_by_ref",
     Schema.Struct({
       user_ref: UserRefSchema,
-    })
-  ),
-  dataVariant(
-    "users_get_associated_hosts",
-    Schema.Struct({
-      user_ref: UserRefSchema,
-      target_host: TargetHostSchema,
     })
   ),
   dataVariant(
@@ -230,6 +224,63 @@ export const WsRequestSchema = Schema.Union([
     "servers_delete",
     Schema.Struct({
       server_ref: ServerRefSchema,
+    })
+  ),
+  dataVariant(
+    "servers_get_preview",
+    Schema.Struct({
+      server_ref: ServerRefSchema,
+      invite_code: Schema.optional(Schema.String),
+    })
+  ),
+  dataVariant(
+    "invites_create",
+    Schema.Struct({
+      server_ref: ServerRefSchema,
+      new_invite: NewServerInviteSchema,
+    })
+  ),
+  // Those that were revoked or have no uses left only if asked for
+  dataVariant(
+    "invites_get_by_server",
+    Schema.Struct({
+      server_ref: ServerRefSchema,
+      include_spent: Schema.optional(Schema.Boolean),
+    })
+  ),
+  dataVariant(
+    "invites_update",
+    Schema.Struct({
+      server_ref: ServerRefSchema,
+      invite_code: Schema.String,
+      invite_update: ServerInviteUpdateSchema,
+    })
+  ),
+  dataVariant(
+    "invites_revoke",
+    Schema.Struct({
+      server_ref: ServerRefSchema,
+      invite_code: Schema.String,
+    })
+  ),
+  dataVariant(
+    "bans_create",
+    Schema.Struct({
+      server_ref: ServerRefSchema,
+      target: ServerBanTargetSchema,
+    })
+  ),
+  dataVariant(
+    "bans_get_by_server",
+    Schema.Struct({
+      server_ref: ServerRefSchema,
+    })
+  ),
+  dataVariant(
+    "bans_delete",
+    Schema.Struct({
+      server_ref: ServerRefSchema,
+      target: ServerBanTargetSchema,
     })
   ),
   dataVariant(
@@ -505,7 +556,6 @@ export const WsReplySchema = Schema.Union([
   dataVariant("users_create", UserSchema),
   dataVariant("users_get_all", Schema.Array(UserSchema)),
   dataVariant("users_get_by_ref", UserSchema),
-  dataVariant("users_get_associated_hosts", Schema.Array(HostSchema)),
   dataVariant("users_update", UserSchema),
   unitVariant("users_delete"),
   dataVariant("memberships_get_by_user", Schema.Array(ServerMembershipSchema)),
@@ -519,10 +569,19 @@ export const WsReplySchema = Schema.Union([
   unitVariant("memberships_delete"),
   dataVariant("servers_update", ServerSchema),
   dataVariant("servers_create", ServerSchema),
-  dataVariant("servers_get_all", Schema.Array(ServerSchema)),
+  // Only the discoverable servers
+  dataVariant("servers_get_all", Schema.Array(ServerPreviewSchema)),
+  dataVariant("servers_get_preview", ServerPreviewSchema),
   dataVariant("servers_get_by_id", ServerSchema),
   dataVariant("servers_get_with_channels", ServerWithChannelsSchema),
   unitVariant("servers_delete"),
+  dataVariant("invites_create", ServerInviteSchema),
+  dataVariant("invites_get_by_server", Schema.Array(ServerInviteSchema)),
+  dataVariant("invites_update", ServerInviteSchema),
+  dataVariant("invites_revoke", ServerInviteSchema),
+  dataVariant("bans_create", ServerBanSchema),
+  dataVariant("bans_get_by_server", Schema.Array(ServerBanSchema)),
+  unitVariant("bans_delete"),
   dataVariant("channels_update", ServerChannelSchema),
   dataVariant("channels_create", ServerChannelSchema),
   dataVariant("channels_get_all", Schema.Array(ServerChannelSchema)),
@@ -729,7 +788,6 @@ export const REPLY_TYPE_BY_REQUEST_TYPE = {
   users_create: "users_create",
   users_get_all: "users_get_all",
   users_get_by_ref: "users_get_by_ref",
-  users_get_associated_hosts: "users_get_associated_hosts",
   users_update: "users_update",
   users_delete: "users_delete",
   memberships_get_by_user: "memberships_get_by_user",
@@ -744,6 +802,14 @@ export const REPLY_TYPE_BY_REQUEST_TYPE = {
   servers_get_by_id: "servers_get_by_id",
   servers_get_with_channels: "servers_get_with_channels",
   servers_delete: "servers_delete",
+  servers_get_preview: "servers_get_preview",
+  invites_create: "invites_create",
+  invites_get_by_server: "invites_get_by_server",
+  invites_update: "invites_update",
+  invites_revoke: "invites_revoke",
+  bans_create: "bans_create",
+  bans_get_by_server: "bans_get_by_server",
+  bans_delete: "bans_delete",
   channels_update: "channels_update",
   channels_create: "channels_create",
   channels_get_all: "channels_get_all",

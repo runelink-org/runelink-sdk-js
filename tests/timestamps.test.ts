@@ -31,6 +31,8 @@ const server = {
   id: "00000000-0000-4000-8000-000000000001",
   host: "localhost",
   title: "Test server",
+  visibility: "public",
+  discoverable: true,
   description: null,
   created_at: timestamp,
   updated_at: timestamp,
@@ -173,14 +175,7 @@ it("edit requests accept the original updated_at without conversion", () => {
 });
 
 it("operations whose shapes changed use the new version", () => {
-  for (const capability of [
-    "channels.delete",
-    "servers.delete",
-    "servers.update",
-    "servers.events",
-    "memberships.read",
-    "memberships.events",
-  ]) {
+  for (const capability of ["channels.delete", "servers.delete"]) {
     assert.deepEqual(CLIENT_WS_SUPPORTED_CAPABILITIES[capability], [
       "2026.11.27",
     ]);
