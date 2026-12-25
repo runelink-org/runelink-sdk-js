@@ -108,6 +108,7 @@ for (const [name, schema, data] of [
       kind: "api_token",
       name: "test",
       manager_name: null,
+      client_id: null,
       created_at: timestamp,
       last_used_at: timestamp,
       expires_at: timestamp,
