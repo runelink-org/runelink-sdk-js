@@ -60,6 +60,10 @@ const capabilityVersion = {
     signup: "2026.10.16",
     token: "2026.10.16",
   },
+  logins: {
+    read: "2026.12.25",
+    write: "2026.12.25",
+  },
   users: {
     create: "2026.10.16",
     read: "2026.12.25",
@@ -149,6 +153,10 @@ const capabilityVersions = {
     userinfo: [],
     registerClient: [],
   },
+  logins: {
+    read: [capabilityVersion.logins.read],
+    write: [capabilityVersion.logins.write],
+  },
   users: {
     create: [capabilityVersion.users.create],
     read: [capabilityVersion.users.read],
@@ -232,6 +240,8 @@ const clientWsCapabilityCatalog = freezeCapabilities({
   "auth.token": capabilityVersions.auth.token,
   "auth.userinfo": capabilityVersions.auth.userinfo,
   "auth.register-client": capabilityVersions.auth.registerClient,
+  "logins.read": capabilityVersions.logins.read,
+  "logins.write": capabilityVersions.logins.write,
   "users.create": capabilityVersions.users.create,
   "users.read": capabilityVersions.users.read,
   "users.update": capabilityVersions.users.update,
@@ -312,6 +322,19 @@ export function requestCapability(request: WsRequest): ClientWsCapabilityId {
     }
     case "auth_register_client": {
       return "auth.register-client";
+    }
+    case "logins_get_all":
+    case "login_sessions_get_all":
+    case "linked_accounts_get_all": {
+      return "logins.read";
+    }
+    case "logins_create_api_token":
+    case "logins_create_password":
+    case "logins_delete":
+    case "login_sessions_delete":
+    case "linked_accounts_create":
+    case "linked_accounts_log_in": {
+      return "logins.write";
     }
     case "users_create": {
       return "users.create";
