@@ -111,7 +111,7 @@ const capabilityVersion = {
   dmMemberships: {
     read: "2026.11.30",
     write: "2026.12.25",
-    events: "2026.11.30",
+    events: "2026.12.25",
   },
   presence: {
     status: "2026.11.28",
