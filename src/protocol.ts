@@ -5,6 +5,9 @@ import { ServerChannelUpdateSchema } from "./schema/channel.js";
 import { HostSchema } from "./schema/host.js";
 import { Timestamp, Uuid } from "./schema/primitives.js";
 import {
+  AppAuthorizationPreviewSchema,
+  AppAuthorizationRequestSchema,
+  AppAuthorizationSchema,
   AuthTokenPasswordRequestSchema,
   AuthTokenRefreshRequestSchema,
   ChannelTypingSchema,
@@ -30,6 +33,7 @@ import {
   MessagePageSchema,
   MessageSchema,
   NewApiTokenSchema,
+  NewAppAuthorizationSchema,
   NewLinkedAccountSchema,
   NewMessageSchema,
   NewPasswordSchema,
@@ -157,6 +161,8 @@ export const WsRequestSchema = Schema.Union([
   unitVariant("linked_accounts_get_all"),
   dataVariant("linked_accounts_create", NewLinkedAccountSchema),
   dataVariant("linked_accounts_log_in", LinkedAccountLoginSchema),
+  dataVariant("apps_preview_authorization", AppAuthorizationRequestSchema),
+  dataVariant("apps_authorize", NewAppAuthorizationSchema),
   dataVariant("users_create", NewUserSchema),
   unitVariant("users_get_all"),
   dataVariant(
@@ -605,6 +611,8 @@ export const WsReplySchema = Schema.Union([
   dataVariant("linked_accounts_get_all", Schema.Array(UserSchema)),
   dataVariant("linked_accounts_create", UserSchema),
   dataVariant("linked_accounts_log_in", TokenResponseSchema),
+  dataVariant("apps_preview_authorization", AppAuthorizationPreviewSchema),
+  dataVariant("apps_authorize", AppAuthorizationSchema),
   dataVariant("users_create", UserSchema),
   dataVariant("users_get_all", Schema.Array(UserSchema)),
   dataVariant("users_get_by_ref", UserSchema),
@@ -848,6 +856,8 @@ export const REPLY_TYPE_BY_REQUEST_TYPE = {
   linked_accounts_get_all: "linked_accounts_get_all",
   linked_accounts_create: "linked_accounts_create",
   linked_accounts_log_in: "linked_accounts_log_in",
+  apps_preview_authorization: "apps_preview_authorization",
+  apps_authorize: "apps_authorize",
   users_create: "users_create",
   users_get_all: "users_get_all",
   users_get_by_ref: "users_get_by_ref",

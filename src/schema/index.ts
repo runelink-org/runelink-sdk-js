@@ -1,4 +1,5 @@
 export * from "./user.js";
+export * from "./app.js";
 export * from "./auth.js";
 export * from "./ban.js";
 export * from "./channel.js";

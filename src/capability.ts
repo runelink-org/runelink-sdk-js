@@ -61,8 +61,8 @@ const capabilityVersion = {
     token: "2026.10.16",
   },
   logins: {
-    read: "2026.12.25",
-    write: "2026.12.25",
+    read: "2026.12.26",
+    write: "2026.12.26",
   },
   users: {
     create: "2026.10.16",
@@ -325,7 +325,8 @@ export function requestCapability(request: WsRequest): ClientWsCapabilityId {
     }
     case "logins_get_all":
     case "login_sessions_get_all":
-    case "linked_accounts_get_all": {
+    case "linked_accounts_get_all":
+    case "apps_preview_authorization": {
       return "logins.read";
     }
     case "logins_create_api_token":
@@ -333,7 +334,8 @@ export function requestCapability(request: WsRequest): ClientWsCapabilityId {
     case "logins_delete":
     case "login_sessions_delete":
     case "linked_accounts_create":
-    case "linked_accounts_log_in": {
+    case "linked_accounts_log_in":
+    case "apps_authorize": {
       return "logins.write";
     }
     case "users_create": {

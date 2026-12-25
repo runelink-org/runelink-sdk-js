@@ -12,16 +12,20 @@ export const LoginKindSchema = Schema.Literals([
   // Lets another user of the same host, the manager of a linked account,
   // start sessions as it
   "manager",
+  // Starts a session each time that the user connects the app with OAuth
+  "app",
 ]);
 
 // One of the ways that a user can log in, all of which give full access.
 export const LoginSchema = Schema.Struct({
   id: LoginIdSchema,
   kind: LoginKindSchema,
-  // Chosen by the user, for API tokens
+  // Chosen by the user for API tokens, and by the app for apps
   name: NullDefault(Schema.String),
   // The manager who can log in with it
   manager_name: NullDefault(Schema.String),
+  // The URL of the client ID metadata document that identifies an app
+  client_id: NullDefault(Schema.String),
   created_at: Timestamp,
   // Approximate, and not updated while a connection stays open
   last_used_at: NullDefault(Timestamp),
