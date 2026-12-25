@@ -16,6 +16,7 @@ import {
   DmChannelUpdateSchema,
   FullDmChannelMembershipSchema,
   FullServerMembershipSchema,
+  DmChannelMembershipUpdateSchema,
   NewDmChannelMembershipSchema,
   NewDmChannelSchema,
   JwksResponseSchema,
@@ -24,6 +25,7 @@ import {
   MessageSchema,
   NewMessageSchema,
   NewServerMembershipSchema,
+  ServerMembershipUpdateSchema,
   NewServerChannelSchema,
   NewServerSchema,
   NewUserSchema,
@@ -172,9 +174,17 @@ export const WsRequestSchema = Schema.Union([
     })
   ),
   dataVariant(
-    "memberships_upsert",
+    "memberships_create",
     Schema.Struct({
       new_membership: NewServerMembershipSchema,
+    })
+  ),
+  dataVariant(
+    "memberships_update",
+    Schema.Struct({
+      server_ref: ServerRefSchema,
+      user_ref: UserRefSchema,
+      membership_update: ServerMembershipUpdateSchema,
     })
   ),
   dataVariant(
@@ -369,9 +379,17 @@ export const WsRequestSchema = Schema.Union([
     })
   ),
   dataVariant(
-    "dm_memberships_upsert",
+    "dm_memberships_create",
     Schema.Struct({
       new_membership: NewDmChannelMembershipSchema,
+    })
+  ),
+  dataVariant(
+    "dm_memberships_update",
+    Schema.Struct({
+      dm_channel_ref: DmChannelRefSchema,
+      user_ref: UserRefSchema,
+      membership_update: DmChannelMembershipUpdateSchema,
     })
   ),
   dataVariant(
@@ -496,7 +514,8 @@ export const WsReplySchema = Schema.Union([
     Schema.Array(ServerMemberSchema)
   ),
   dataVariant("memberships_get_by_user_and_server", ServerMemberSchema),
-  dataVariant("memberships_upsert", FullServerMembershipSchema),
+  dataVariant("memberships_create", FullServerMembershipSchema),
+  dataVariant("memberships_update", FullServerMembershipSchema),
   unitVariant("memberships_delete"),
   dataVariant("servers_update", ServerSchema),
   dataVariant("servers_create", ServerSchema),
@@ -527,7 +546,8 @@ export const WsReplySchema = Schema.Union([
     "dm_memberships_get_members_by_dm_channel",
     Schema.Array(DmChannelMemberSchema)
   ),
-  dataVariant("dm_memberships_upsert", FullDmChannelMembershipSchema),
+  dataVariant("dm_memberships_create", FullDmChannelMembershipSchema),
+  dataVariant("dm_memberships_update", FullDmChannelMembershipSchema),
   unitVariant("dm_memberships_delete"),
   unitVariant("presence_status_update"),
   unitVariant("presence_typing_update"),
@@ -715,7 +735,8 @@ export const REPLY_TYPE_BY_REQUEST_TYPE = {
   memberships_get_by_user: "memberships_get_by_user",
   memberships_get_members_by_server: "memberships_get_members_by_server",
   memberships_get_by_user_and_server: "memberships_get_by_user_and_server",
-  memberships_upsert: "memberships_upsert",
+  memberships_create: "memberships_create",
+  memberships_update: "memberships_update",
   memberships_delete: "memberships_delete",
   servers_update: "servers_update",
   servers_create: "servers_create",
@@ -741,7 +762,8 @@ export const REPLY_TYPE_BY_REQUEST_TYPE = {
   dm_memberships_get_by_user: "dm_memberships_get_by_user",
   dm_memberships_get_members_by_dm_channel:
     "dm_memberships_get_members_by_dm_channel",
-  dm_memberships_upsert: "dm_memberships_upsert",
+  dm_memberships_create: "dm_memberships_create",
+  dm_memberships_update: "dm_memberships_update",
   dm_memberships_delete: "dm_memberships_delete",
   presence_status_update: "presence_status_update",
   presence_typing_update: "presence_typing_update",

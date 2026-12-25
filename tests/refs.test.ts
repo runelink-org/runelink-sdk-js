@@ -92,7 +92,7 @@ it("requests name resources by ref instead of an ID and target host", () => {
       { message_id: id, message_update: update, ...legacy },
     ],
     [
-      "memberships_upsert",
+      "memberships_create",
       { new_membership: { user_ref, server_ref: ref, role: "member" } },
       {
         server_id: id,
@@ -107,6 +107,18 @@ it("requests name resources by ref instead of an ID and target host", () => {
   ] as const) {
     assert.ok(ok(WsRequestSchema, { type, data }), type);
     assert.equal(ok(WsRequestSchema, { type, data: old }), false, type);
+  }
+});
+
+it("membership updates change only the role of the member they name", () => {
+  for (const [type, member] of [
+    ["memberships_update", { server_ref: ref, user_ref }],
+    ["dm_memberships_update", { dm_channel_ref: ref, user_ref }],
+  ] as const) {
+    const accepts = (membership_update: unknown) =>
+      ok(WsRequestSchema, { type, data: { ...member, membership_update } });
+    assert.ok(accepts({ role: "admin" }), type);
+    assert.equal(accepts({ role: "admin", joined_at: timestamp }), false, type);
   }
 });
 

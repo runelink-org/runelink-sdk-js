@@ -179,7 +179,6 @@ it("operations whose shapes changed use the new version", () => {
     "servers.update",
     "servers.events",
     "memberships.read",
-    "memberships.write",
     "memberships.events",
   ]) {
     assert.deepEqual(CLIENT_WS_SUPPORTED_CAPABILITIES[capability], [

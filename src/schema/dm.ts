@@ -82,10 +82,14 @@ export const DmChannelMemberSchema = Schema.Struct({
   updated_at: Timestamp,
 });
 
-// Adds a member to a group DM channel, or changes a member's role
+// Adds a member to a group DM channel
 export const NewDmChannelMembershipSchema = Schema.Struct({
   dm_channel_ref: DmChannelRefSchema,
   user_ref: UserRefSchema,
+  role: DmChannelRoleSchema,
+});
+
+export const DmChannelMembershipUpdateSchema = ExactStruct({
   role: DmChannelRoleSchema,
 });
 
@@ -97,3 +101,5 @@ export type DmChannelMembership = typeof DmChannelMembershipSchema.Type;
 export type FullDmChannelMembership = typeof FullDmChannelMembershipSchema.Type;
 export type DmChannelMember = typeof DmChannelMemberSchema.Type;
 export type NewDmChannelMembership = typeof NewDmChannelMembershipSchema.Type;
+export type DmChannelMembershipUpdate =
+  typeof DmChannelMembershipUpdateSchema.Type;
