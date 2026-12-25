@@ -117,7 +117,7 @@ If the host rejects capability negotiation, or this client rejects the host's re
 
 ## Threads
 
-A user is in a thread while they have a read position in its text channel (`textChannelRefOf(thread)`). Marking a message read doesn't join a thread, and fails until the user joins. Drop read positions on `read_positions_deleted`, `thread_deleted`, and `channel_deleted`.
+A user is in a thread while they have a read position in its text channel (`textChannelRefOf(thread)`). Marking a message read doesn't join a thread, and fails until the user joins. Drop read positions on `read_positions_deleted`, `thread_deleted`, and `channel_deleted`. A `read_positions_updated` sent just before one of these can arrive after it, so for a thread without a position, fetch it with `read_positions_get_by_text_channel` before treating the user as in the thread.
 
 `thread_upserted` isn't sent again for new messages, so keep a thread's other fields current from `message_upserted`:
 
