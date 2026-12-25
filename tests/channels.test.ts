@@ -28,6 +28,7 @@ it("flattened channel content validates in replies and events", () => {
     category,
     { ...category, kind: "text", text_channel_id: category.id },
     { ...category, kind: "forum", text_channel_id: category.id },
+    { ...category, kind: "document" },
   ]) {
     assert.equal(
       parseVariant(WsReplySchema, { type: "channels_create", data }).data.kind,

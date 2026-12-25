@@ -57,6 +57,8 @@ import {
   ServerChannelRefSchema,
   ServerRefSchema,
   TextChannelRefSchema,
+  DocumentSchema,
+  DocumentUpdateSchema,
   ServerChannelMoveSchema,
   ServerChannelSchema,
   ServerBanSchema,
@@ -344,6 +346,19 @@ export const WsRequestSchema = Schema.Union([
     })
   ),
   dataVariant(
+    "channels_get_document",
+    Schema.Struct({
+      channel_ref: ServerChannelRefSchema,
+    })
+  ),
+  dataVariant(
+    "channels_update_document",
+    Schema.Struct({
+      channel_ref: ServerChannelRefSchema,
+      document_update: DocumentUpdateSchema,
+    })
+  ),
+  dataVariant(
     "channels_delete",
     Schema.Struct({
       channel_ref: ServerChannelRefSchema,
@@ -624,6 +639,8 @@ export const WsReplySchema = Schema.Union([
   dataVariant("channels_get_all", Schema.Array(ServerChannelSchema)),
   dataVariant("channels_get_by_server", Schema.Array(ServerChannelSchema)),
   dataVariant("channels_get_by_id", ServerChannelSchema),
+  dataVariant("channels_get_document", DocumentSchema),
+  dataVariant("channels_update_document", DocumentSchema),
   unitVariant("channels_delete"),
   dataVariant("channels_move", Schema.Array(ServerChannelSchema)),
   dataVariant("messages_update", MessageSchema),
@@ -861,6 +878,8 @@ export const REPLY_TYPE_BY_REQUEST_TYPE = {
   channels_get_all: "channels_get_all",
   channels_get_by_server: "channels_get_by_server",
   channels_get_by_id: "channels_get_by_id",
+  channels_get_document: "channels_get_document",
+  channels_update_document: "channels_update_document",
   channels_delete: "channels_delete",
   channels_move: "channels_move",
   messages_update: "messages_update",

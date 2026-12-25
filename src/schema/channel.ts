@@ -13,6 +13,7 @@ export const ServerChannelKindSchema = Schema.Literals([
   "text",
   "category",
   "forum",
+  "document",
 ]);
 
 const serverChannelFields = {
@@ -35,7 +36,8 @@ const serverChannelFields = {
 // A channel in a server's category tree. Text channels own exactly one
 // underlying text channel; categories own none. Forums hold posts, each a
 // titled thread created along with its starter message, and own one text
-// channel that holds only those starter messages.
+// channel that holds only those starter messages. Documents hold a single
+// `Document` and own no underlying channel.
 export const ServerChannelSchema = Schema.Union([
   Schema.Struct({
     ...serverChannelFields,
@@ -51,7 +53,26 @@ export const ServerChannelSchema = Schema.Union([
     kind: Schema.Literal("forum"),
     text_channel_id: TextChannelIdSchema,
   }),
+  Schema.Struct({
+    ...serverChannelFields,
+    kind: Schema.Literal("document"),
+  }),
 ]);
+
+// The Markdown text of a document channel, which its members read and the
+// server's admins edit. Changing it also changes its channel, which is how
+// clients hear about it.
+export const DocumentSchema = Schema.Struct({
+  body: Schema.String,
+  // When the text last changed, precise enough for edit preconditions
+  updated_at: Timestamp,
+});
+
+// Replaces a document's text, unless it changed since `expected_updated_at`
+export const DocumentUpdateSchema = ExactStruct({
+  expected_updated_at: Timestamp,
+  body: Schema.String,
+});
 
 // A new server channel, placed after its future siblings
 export const NewServerChannelSchema = Schema.Struct({
@@ -73,6 +94,8 @@ export const ServerChannelMoveSchema = Schema.Struct({
 export type ServerChannelKind = typeof ServerChannelKindSchema.Type;
 export type ServerChannel = typeof ServerChannelSchema.Type;
 export type NewServerChannel = typeof NewServerChannelSchema.Type;
+export type Document = typeof DocumentSchema.Type;
+export type DocumentUpdate = typeof DocumentUpdateSchema.Type;
 export type ServerChannelMove = typeof ServerChannelMoveSchema.Type;
 
 export const ServerChannelUpdateSchema = ExactStruct({
