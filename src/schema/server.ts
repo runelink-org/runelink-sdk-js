@@ -61,6 +61,10 @@ export const NewServerMembershipSchema = Schema.Struct({
   role: ServerRoleSchema,
 });
 
+export const ServerMembershipUpdateSchema = ExactStruct({
+  role: ServerRoleSchema,
+});
+
 export type Server = typeof ServerSchema.Type;
 export type NewServer = typeof NewServerSchema.Type;
 export type ServerWithChannels = typeof ServerWithChannelsSchema.Type;
@@ -69,6 +73,7 @@ export type ServerMembership = typeof ServerMembershipSchema.Type;
 export type FullServerMembership = typeof FullServerMembershipSchema.Type;
 export type ServerMember = typeof ServerMemberSchema.Type;
 export type NewServerMembership = typeof NewServerMembershipSchema.Type;
+export type ServerMembershipUpdate = typeof ServerMembershipUpdateSchema.Type;
 
 export const ServerUpdateSchema = ExactStruct(detailsUpdateFields);
 export type ServerUpdate = typeof ServerUpdateSchema.Type;

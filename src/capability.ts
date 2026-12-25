@@ -69,7 +69,7 @@ const capabilityVersion = {
   },
   memberships: {
     read: "2026.11.27",
-    write: "2026.11.27",
+    write: "2026.12.25",
     events: "2026.11.27",
   },
   servers: {
@@ -102,7 +102,7 @@ const capabilityVersion = {
   },
   dmMemberships: {
     read: "2026.11.30",
-    write: "2026.11.30",
+    write: "2026.12.25",
     events: "2026.11.30",
   },
   presence: {
@@ -312,7 +312,8 @@ export function requestCapability(request: WsRequest): ClientWsCapabilityId {
     case "memberships_get_by_user_and_server": {
       return "memberships.read";
     }
-    case "memberships_upsert":
+    case "memberships_create":
+    case "memberships_update":
     case "memberships_delete": {
       return "memberships.write";
     }
@@ -373,7 +374,8 @@ export function requestCapability(request: WsRequest): ClientWsCapabilityId {
     case "dm_memberships_get_members_by_dm_channel": {
       return "dm-memberships.read";
     }
-    case "dm_memberships_upsert":
+    case "dm_memberships_create":
+    case "dm_memberships_update":
     case "dm_memberships_delete": {
       return "dm-memberships.write";
     }
