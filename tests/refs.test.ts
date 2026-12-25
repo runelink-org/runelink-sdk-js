@@ -93,7 +93,7 @@ it("requests name resources by ref instead of an ID and target host", () => {
     ],
     [
       "memberships_create",
-      { new_membership: { user_ref, server_ref: ref, role: "member" } },
+      { new_membership: { user_ref, server_ref: ref } },
       {
         server_id: id,
         new_membership: {
