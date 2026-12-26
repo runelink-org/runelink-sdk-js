@@ -78,7 +78,7 @@ export const ServerMemberSchema = Schema.Struct({
 export const NewServerMembershipSchema = Schema.Struct({
   user_ref: UserRefSchema,
   server_ref: ServerRefSchema,
-  // Needed to join a private server.
+  // Needed to join a private server, unless an invite is for the user.
   invite_code: Schema.optional(Schema.String),
 });
 
