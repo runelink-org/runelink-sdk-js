@@ -92,6 +92,7 @@ it("read position updates decode under the events capability", () => {
   assert.equal(updateCapability(update), "read-positions.events");
   // Positions without marks leave them out
   assert.deepEqual(update.data, [{ ...readPosition, marks: [] }]);
+  assert.ok(ok(WsUpdateSchema, { type: "read_positions_stale" }));
 });
 
 it("read positions may be at no message, with marks after them", () => {
