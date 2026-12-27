@@ -1,3 +1,4 @@
+import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { ServerChannelSchema } from "./channel.js";
 import { detailsUpdateFields } from "./edit.js";
@@ -31,6 +32,11 @@ export const ServerPreviewSchema = Schema.Struct({
   title: Schema.String,
   description: NullDefault(Schema.String),
   visibility: ServerVisibilitySchema,
+  // Whether it is private and the user who asked, who isn't in it, has an
+  // invite to it: the one whose code they gave, or without a code, one for them.
+  invited: Schema.Boolean.pipe(
+    Schema.withDecodingDefault(Effect.succeed(false))
+  ),
 });
 
 export const NewServerSchema = Schema.Struct({
