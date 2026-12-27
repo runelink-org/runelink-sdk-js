@@ -12,6 +12,7 @@ export const TextChannelIdSchema = Uuid.pipe(Schema.brand("TextChannelId"));
 export const MessageIdSchema = Uuid.pipe(Schema.brand("MessageId"));
 export const DmChannelIdSchema = Uuid.pipe(Schema.brand("DmChannelId"));
 export const ServerThreadIdSchema = Uuid.pipe(Schema.brand("ServerThreadId"));
+export const AssetIdSchema = Uuid.pipe(Schema.brand("AssetId"));
 
 export type ServerId = typeof ServerIdSchema.Type;
 export type ServerChannelId = typeof ServerChannelIdSchema.Type;
@@ -19,6 +20,7 @@ export type TextChannelId = typeof TextChannelIdSchema.Type;
 export type MessageId = typeof MessageIdSchema.Type;
 export type DmChannelId = typeof DmChannelIdSchema.Type;
 export type ServerThreadId = typeof ServerThreadIdSchema.Type;
+export type AssetId = typeof AssetIdSchema.Type;
 
 /** The ID of a resource of any kind. */
 export type ResourceId =
@@ -27,7 +29,8 @@ export type ResourceId =
   | TextChannelId
   | MessageId
   | DmChannelId
-  | ServerThreadId;
+  | ServerThreadId
+  | AssetId;
 
 /**
  * A resource's owning host and its ID, which is only unique on that host.
@@ -48,6 +51,7 @@ export const TextChannelRefSchema = resourceRefSchema(TextChannelIdSchema);
 export const MessageRefSchema = resourceRefSchema(MessageIdSchema);
 export const DmChannelRefSchema = resourceRefSchema(DmChannelIdSchema);
 export const ServerThreadRefSchema = resourceRefSchema(ServerThreadIdSchema);
+export const AssetRefSchema = resourceRefSchema(AssetIdSchema);
 
 export type ServerRef = ResourceRef<ServerId>;
 export type ServerChannelRef = ResourceRef<ServerChannelId>;
@@ -55,6 +59,7 @@ export type TextChannelRef = ResourceRef<TextChannelId>;
 export type MessageRef = ResourceRef<MessageId>;
 export type DmChannelRef = ResourceRef<DmChannelId>;
 export type ServerThreadRef = ResourceRef<ServerThreadId>;
+export type AssetRef = ResourceRef<AssetId>;
 
 declare const resourceKeyId: unique symbol;
 

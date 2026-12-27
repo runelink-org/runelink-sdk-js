@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "@effect/vitest";
 import {
+  AssetUrlSchema,
   MessageSchema,
   NewMessageSchema,
   WsReplySchema,
@@ -55,6 +56,51 @@ it("deletions carry tombstones in replies and updates", () => {
     parseVariant(WsUpdateSchema, { type: "message_upserted", data }).data.body,
     null
   );
+});
+
+it("attachments that a host leaves out decode as an empty list", () => {
+  const message = { ...base, body: "", deleted_at: null };
+  assert.deepEqual(parse(MessageSchema, message).attachments, []);
+  const asset = {
+    id: "00000000-0000-4000-8000-000000000004",
+    name: "photo.png",
+    content_type: "image/png",
+    size: 5,
+  };
+  assert.deepEqual(
+    parse(MessageSchema, { ...message, attachments: [asset] }).attachments,
+    [asset]
+  );
+});
+
+it("asset URLs can only be opened over HTTP", () => {
+  const asset = {
+    asset_id: base.id,
+    expires_at: base.created_at,
+  };
+  assert.ok(ok(AssetUrlSchema, { ...asset, url: "https://a.com/file" }));
+  assert.equal(
+    ok(AssetUrlSchema, { ...asset, url: "ftp://a.com/file" }),
+    false
+  );
+});
+
+it("asset limits are kept, replaced, or restored to the default", () => {
+  for (const limits_update of [
+    {},
+    { file_size: null },
+    { file_size: 5, daily_upload: 0 },
+  ]) {
+    const data = {
+      user_ref: { name: "test", host: "localhost" },
+      limits_update,
+    };
+    assert.deepEqual(
+      parseVariant(WsRequestSchema, { type: "assets_update_user_limits", data })
+        .data,
+      data
+    );
+  }
 });
 
 it("new messages accept omitted, null, and explicit reply targets", () => {

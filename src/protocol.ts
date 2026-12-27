@@ -8,6 +8,13 @@ import {
   AppAuthorizationPreviewSchema,
   AppAuthorizationRequestSchema,
   AppAuthorizationSchema,
+  AssetIdSchema,
+  AssetRefSchema,
+  AssetSchema,
+  AssetStoreLimitsSchema,
+  AssetStoreLimitsUpdateSchema,
+  AssetUploadSchema,
+  AssetUrlSchema,
   AuthTokenPasswordRequestSchema,
   AuthTokenRefreshRequestSchema,
   ChannelTypingSchema,
@@ -34,6 +41,7 @@ import {
   MessageSchema,
   NewApiTokenSchema,
   NewAppAuthorizationSchema,
+  NewAssetSchema,
   NewLinkedAccountSchema,
   NewMessageSchema,
   NewPasswordSchema,
@@ -78,6 +86,8 @@ import {
   SignupRequestSchema,
   TokenResponseSchema,
   UserPresenceStatusSchema,
+  UserAssetLimitsSchema,
+  UserAssetLimitsUpdateSchema,
   UserRefSchema,
   UserSchema,
   UserUpdateSchema,
@@ -455,6 +465,53 @@ export const WsRequestSchema = Schema.Union([
       message_ref: MessageRefSchema,
     })
   ),
+  // Starts uploading a file to the asset store that a text channel's messages
+  // use
+  dataVariant(
+    "assets_create",
+    Schema.Struct({
+      text_channel_ref: TextChannelRefSchema,
+      new_asset: NewAssetSchema,
+    })
+  ),
+  // Finishes an upload, once its file was sent
+  dataVariant("assets_complete", Schema.Struct({ asset_ref: AssetRefSchema })),
+  // Deletes an asset of the user's that was never attached to a message
+  dataVariant("assets_delete", Schema.Struct({ asset_ref: AssetRefSchema })),
+  // Gets URLs to download assets of one host, which leaves out those that don't
+  // exist or that the user can't read
+  dataVariant(
+    "assets_get_urls",
+    Schema.Struct({
+      host: HostSchema,
+      asset_ids: Schema.Array(AssetIdSchema),
+    })
+  ),
+  // Only host admins get and change limits, of their own host. These are how
+  // much a user of any host can upload to it.
+  dataVariant(
+    "assets_get_user_limits",
+    Schema.Struct({ user_ref: UserRefSchema })
+  ),
+  dataVariant(
+    "assets_update_user_limits",
+    Schema.Struct({
+      user_ref: UserRefSchema,
+      limits_update: UserAssetLimitsUpdateSchema,
+    })
+  ),
+  // How much the asset store that a text channel's messages use can hold
+  dataVariant(
+    "assets_get_store_limits",
+    Schema.Struct({ text_channel_ref: TextChannelRefSchema })
+  ),
+  dataVariant(
+    "assets_update_store_limits",
+    Schema.Struct({
+      text_channel_ref: TextChannelRefSchema,
+      limits_update: AssetStoreLimitsUpdateSchema,
+    })
+  ),
   dataVariant(
     "dm_channels_create",
     Schema.Struct({
@@ -667,6 +724,14 @@ export const WsReplySchema = Schema.Union([
   dataVariant("messages_get_by_text_channel", MessagePageSchema),
   dataVariant("messages_get_by_id", MessageSchema),
   dataVariant("messages_delete", MessageSchema),
+  dataVariant("assets_create", AssetUploadSchema),
+  dataVariant("assets_complete", AssetSchema),
+  unitVariant("assets_delete"),
+  dataVariant("assets_get_urls", Schema.Array(AssetUrlSchema)),
+  dataVariant("assets_get_user_limits", UserAssetLimitsSchema),
+  dataVariant("assets_update_user_limits", UserAssetLimitsSchema),
+  dataVariant("assets_get_store_limits", AssetStoreLimitsSchema),
+  dataVariant("assets_update_store_limits", AssetStoreLimitsSchema),
   dataVariant("dm_channels_create", DmChannelSchema),
   dataVariant("dm_channels_get_by_id", DmChannelSchema),
   dataVariant("dm_channels_update", DmChannelSchema),
@@ -921,6 +986,14 @@ export const REPLY_TYPE_BY_REQUEST_TYPE = {
   messages_get_by_text_channel: "messages_get_by_text_channel",
   messages_get_by_id: "messages_get_by_id",
   messages_delete: "messages_delete",
+  assets_create: "assets_create",
+  assets_complete: "assets_complete",
+  assets_delete: "assets_delete",
+  assets_get_urls: "assets_get_urls",
+  assets_get_user_limits: "assets_get_user_limits",
+  assets_update_user_limits: "assets_update_user_limits",
+  assets_get_store_limits: "assets_get_store_limits",
+  assets_update_store_limits: "assets_update_store_limits",
   dm_channels_create: "dm_channels_create",
   dm_channels_get_by_id: "dm_channels_get_by_id",
   dm_channels_update: "dm_channels_update",

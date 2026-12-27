@@ -12,6 +12,10 @@ export const Timestamp = Schema.String.check(
   )
 );
 
+// Hosts aren't trusted to only send URLs of pages and files, as others, such as
+// `javascript:` ones, would run in the client.
+export const HttpUrl = Schema.String.check(Schema.isPattern(/^https?:\/\//u));
+
 /** A nullable field that decodes to `null` when the host omits it. */
 export function NullDefault<S extends Schema.Top>(
   schema: S
