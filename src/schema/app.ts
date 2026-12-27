@@ -1,8 +1,5 @@
 import * as Schema from "effect/Schema";
-
-// The URL of an app's page. Hosts aren't trusted to only send URLs that open pages,
-// as others, such as `javascript:` ones, would run in the client.
-const AppUrl = Schema.String.check(Schema.isPattern(/^https?:\/\//u));
+import { HttpUrl } from "./primitives.js";
 
 // What an app asks for when it sends a user to connect it, as in the query of
 // its OAuth authorization request.
@@ -24,7 +21,7 @@ export const AppAuthorizationPreviewSchema = Schema.Struct({
   // Why the user can't agree, if the app's request is invalid
   problem: Schema.NullOr(Schema.String),
   // Where to send the user if they refuse or can't agree
-  deny_url: AppUrl,
+  deny_url: HttpUrl,
 });
 
 // Lets an app log in as the user, or as one of their linked accounts.
@@ -35,7 +32,7 @@ export const NewAppAuthorizationSchema = Schema.Struct({
 
 export const AppAuthorizationSchema = Schema.Struct({
   // Where to send the user, with a code that the app logs in with
-  redirect_url: AppUrl,
+  redirect_url: HttpUrl,
 });
 
 export type AppAuthorizationRequest = typeof AppAuthorizationRequestSchema.Type;

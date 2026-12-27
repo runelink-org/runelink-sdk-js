@@ -101,11 +101,15 @@ const capabilityVersion = {
     events: "2026.12.26",
   },
   messages: {
-    update: "2026.12.18",
-    create: "2026.12.18",
+    update: "2026.12.30",
+    create: "2026.12.27",
     read: "2026.12.18",
     delete: "2026.12.18",
     events: "2026.12.18",
+  },
+  assets: {
+    read: "2026.12.27",
+    write: "2026.12.27",
   },
   dmChannels: {
     create: "2026.11.30",
@@ -128,7 +132,7 @@ const capabilityVersion = {
     events: "2026.12.27",
   },
   threads: {
-    create: "2026.12.19",
+    create: "2026.12.27",
     read: "2026.12.19",
     update: "2026.12.18",
     delete: "2026.12.18",
@@ -201,6 +205,10 @@ const capabilityVersions = {
     delete: [capabilityVersion.messages.delete],
     events: [capabilityVersion.messages.events],
   },
+  assets: {
+    read: [capabilityVersion.assets.read],
+    write: [capabilityVersion.assets.write],
+  },
   dmChannels: {
     create: [capabilityVersion.dmChannels.create],
     read: [capabilityVersion.dmChannels.read],
@@ -268,6 +276,8 @@ const clientWsCapabilityCatalog = freezeCapabilities({
   "messages.create": capabilityVersions.messages.create,
   "messages.read": capabilityVersions.messages.read,
   "messages.delete": capabilityVersions.messages.delete,
+  "assets.read": capabilityVersions.assets.read,
+  "assets.write": capabilityVersions.assets.write,
   "dm-channels.create": capabilityVersions.dmChannels.create,
   "dm-channels.read": capabilityVersions.dmChannels.read,
   "dm-channels.update": capabilityVersions.dmChannels.update,
@@ -428,6 +438,18 @@ export function requestCapability(request: WsRequest): ClientWsCapabilityId {
     }
     case "messages_delete": {
       return "messages.delete";
+    }
+    case "assets_get_urls":
+    case "assets_get_user_limits":
+    case "assets_get_store_limits": {
+      return "assets.read";
+    }
+    case "assets_create":
+    case "assets_complete":
+    case "assets_delete":
+    case "assets_update_user_limits":
+    case "assets_update_store_limits": {
+      return "assets.write";
     }
     case "dm_channels_create": {
       return "dm-channels.create";

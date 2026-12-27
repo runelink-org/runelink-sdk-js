@@ -1,8 +1,11 @@
 import * as Schema from "effect/Schema";
+import * as Effect from "effect/Effect";
+import { AssetSchema } from "./asset.js";
 import { MetadataSchema } from "./metadata.js";
 import { HostSchema } from "./host.js";
 import { ExactStruct, NullDefault, Timestamp, Uuid } from "./primitives.js";
 import {
+  AssetIdSchema,
   MessageIdSchema,
   ServerThreadIdSchema,
   TextChannelIdSchema,
@@ -40,6 +43,11 @@ const messageFields = {
   // message again when the thread is created or deleted, since
   // `thread_upserted` and `thread_deleted` say so.
   thread_id: NullDefault(ServerThreadIdSchema),
+  // In the order that the author chose. They are on the message's host, and any
+  // that were deleted are left out, as are empty lists by hosts.
+  attachments: Schema.Array(AssetSchema).pipe(
+    Schema.withDecodingDefault(Effect.succeed([]))
+  ),
   edited_at: NullDefault(Timestamp),
   created_at: Timestamp,
   // Preserve sub-millisecond precision for edit preconditions.
@@ -76,6 +84,8 @@ export const NewMessageSchema = Schema.Struct({
   author: UserRefSchema,
   body: Schema.String,
   reply_to: MessageIdSchema.pipe(Schema.NullOr, Schema.optional),
+  // Completed uploads to the asset store of the message's channel, in order
+  attachments: Schema.Array(AssetIdSchema).pipe(Schema.optional),
   // A retry with the same key fails with a `RunelinkDuplicateMessageError`
   // instead of creating the message again, without comparing their contents.
   // Retrying a thread or post with the same key returns it instead. Never
@@ -106,6 +116,10 @@ export const MessageUpdateSchema = ExactStruct({
   body: Schema.String.pipe(Schema.NullOr, Schema.optional),
   // Omitted preserves metadata; null clears it; an object replaces it.
   metadata: MetadataSchema.pipe(Schema.NullOr, Schema.optional),
+  // Omitted preserves the attachments; a list replaces them, in order. It may
+  // have both the message's own and new ones, as in `NewMessageSchema`. Files
+  // that were uploaded with the message are deleted if it leaves them out.
+  attachments: Schema.Array(AssetIdSchema).pipe(Schema.optional),
   expected_updated_at: Timestamp,
 });
 export type MessageUpdate = typeof MessageUpdateSchema.Type;
