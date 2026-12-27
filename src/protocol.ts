@@ -752,6 +752,10 @@ export const WsUpdateSchema = Schema.Union([
       text_channel_refs: Schema.Array(TextChannelRefSchema),
     })
   ),
+  // The user's home host connected to a peer host with some of their text
+  // channels, possibly after it couldn't be reached. Fetch all read positions
+  // again, since those there may have been left out or missed updates.
+  unitVariant("read_positions_stale"),
   // Sent to every member of the thread's server
   dataVariant("thread_upserted", ServerThreadSchema),
   // The thread's text channel and the read positions in it were deleted too

@@ -124,7 +124,7 @@ const capabilityVersion = {
   readPositions: {
     read: "2026.12.19",
     write: "2026.12.19",
-    events: "2026.12.19",
+    events: "2026.12.27",
   },
   threads: {
     create: "2026.12.19",
@@ -513,7 +513,8 @@ export function updateCapability(update: WsUpdate): ClientWsCapabilityId {
       return "presence.typing";
     }
     case "read_positions_updated":
-    case "read_positions_deleted": {
+    case "read_positions_deleted":
+    case "read_positions_stale": {
       return "read-positions.events";
     }
     case "thread_upserted":
