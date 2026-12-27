@@ -107,6 +107,12 @@ export const ServerThreadPageQuerySchema = Schema.Struct({
   sort: ServerThreadSortSchema.pipe(Schema.optional),
   // Defaults to descending, newest first
   direction: SortDirectionSchema.pipe(Schema.optional),
+  // Whether the requesting user's unread threads come before the others, each
+  // sorted the same way. As in read position summaries, a thread is unread if
+  // its starter message is, or, if they are in it, its other messages, unless
+  // it is archived. One read between pages is listed again among the read ones.
+  // Defaults to false.
+  unread_first: Schema.Boolean.pipe(Schema.optional),
   // Only archived threads, or only those that aren't. Without it, both.
   archived: Schema.Boolean.pipe(Schema.NullOr, Schema.optional),
   // Only threads the requesting user is in, or only those they aren't.
@@ -122,9 +128,11 @@ export const ServerThreadPageQuerySchema = Schema.Struct({
   // Whether `creator` is a whole display name, username, `@host`, or
   // `name@host`, rather than part of one. Defaults to false.
   creator_exact: Schema.Boolean.pipe(Schema.optional),
-  // The cursor to continue after, both fields or neither
+  // The cursor to continue after, both of these fields or neither
   after_time: Timestamp.pipe(Schema.NullOr, Schema.optional),
   after_id: ServerThreadIdSchema.pipe(Schema.NullOr, Schema.optional),
+  // The cursor's `after_unread`, for pages with unread threads first
+  after_unread: Schema.Boolean.pipe(Schema.optional),
   // At most this many threads, at least 1. Without it, the channel's host
   // picks a default, and it lowers limits above its maximum.
   limit: Schema.Finite.check(
@@ -133,10 +141,12 @@ export const ServerThreadPageQuerySchema = Schema.Struct({
   ).pipe(Schema.NullOr, Schema.optional),
 }).check(ThreadPageCursorCheck);
 
-// Where a page of threads ends: the sorted time and ID of its last thread
+// Where a page of threads ends: the sorted time and ID of its last thread, and,
+// with unread threads first, whether it was one of them
 export const ServerThreadPageCursorSchema = Schema.Struct({
   after_time: Timestamp,
   after_id: ServerThreadIdSchema,
+  after_unread: Schema.Boolean,
 });
 
 // A page of threads beneath a server channel

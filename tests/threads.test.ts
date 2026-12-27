@@ -148,6 +148,7 @@ it("thread pages use the hosts' wire shapes", () => {
       channel_ref: { host: "localhost", id: thread.parent_channel_id },
       sort: "created",
       direction: "ascending",
+      unread_first: true,
       archived: false,
       joined: true,
       title: "export",
@@ -155,6 +156,7 @@ it("thread pages use the hosts' wire shapes", () => {
       creator_exact: true,
       after_time: thread.created_at,
       after_id: thread.id,
+      after_unread: true,
       limit: 25,
     },
   };
@@ -165,11 +167,21 @@ it("thread pages use the hosts' wire shapes", () => {
   assert.equal(
     ok(WsRequestSchema, {
       ...request,
-      data: { ...request.data, after_time: null, after_id: null, limit: null },
+      data: {
+        ...request.data,
+        after_time: null,
+        after_id: null,
+        after_unread: false,
+        limit: null,
+      },
     }),
     true
   );
-  const next = { after_time: thread.created_at, after_id: thread.id };
+  const next = {
+    after_time: thread.created_at,
+    after_id: thread.id,
+    after_unread: true,
+  };
   const first = parseVariant(WsReplySchema, {
     type: "threads_get_by_channel",
     data: { threads: [thread], next },
