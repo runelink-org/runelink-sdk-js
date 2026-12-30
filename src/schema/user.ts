@@ -23,6 +23,7 @@ export const UserSchema = Schema.Struct({
 export const NewUserSchema = Schema.Struct({
   name: Schema.String,
   host: HostSchema,
+  display_name: Schema.String.pipe(Schema.NullOr, Schema.optional),
   role: UserRoleSchema,
 });
 
