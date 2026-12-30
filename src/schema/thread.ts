@@ -121,9 +121,11 @@ export const ServerThreadPageQuerySchema = Schema.Struct({
   // Only threads with this text in their title, ignoring case. Blank text
   // filters nothing.
   title: Schema.String.pipe(Schema.NullOr, Schema.optional),
-  // Only threads started by users with this text in their username or display
-  // name, ignoring case. If it has an `@`, usernames are searched as
-  // `name@host`. Blank text filters nothing.
+  // Only threads started by users with this text in their username or the name
+  // shown for them, ignoring case: that of the profile that the starter message
+  // links to, if it is theirs, or else their display name in the server. If it
+  // has an `@`, usernames are searched as `name@host`. Blank text filters
+  // nothing.
   creator: Schema.String.pipe(Schema.NullOr, Schema.optional),
   // Whether `creator` is a whole display name, username, `@host`, or
   // `name@host`, rather than part of one. Defaults to false.

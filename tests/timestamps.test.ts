@@ -63,12 +63,14 @@ const message = {
   host: server.host,
   text_channel_id: channel.id,
   author: user,
+  profile: null,
   reply_to: null,
   reply_preview: null,
   thread_id: null,
   attachments: [],
   body: "Test message",
   created_at: timestamp,
+  displayed_created_at: null,
   updated_at: timestamp,
   edited_at: timestamp,
   deleted_at: null,
@@ -90,6 +92,7 @@ for (const [name, schema, data] of [
     {
       server,
       user,
+      profile: null,
       role: "admin",
       joined_at: timestamp,
       updated_at: timestamp,
@@ -99,7 +102,13 @@ for (const [name, schema, data] of [
   [
     "member",
     ServerMemberSchema,
-    { user, role: "admin", joined_at: timestamp, updated_at: timestamp },
+    {
+      user,
+      profile: null,
+      role: "admin",
+      joined_at: timestamp,
+      updated_at: timestamp,
+    },
   ],
   [
     "login",

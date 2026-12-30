@@ -213,7 +213,7 @@ it("a reply's preview is optional and validates its content state", () => {
       ...reply,
       reply_preview: { author: null, body: "original", deleted_at: null },
     }).reply_preview,
-    { author: null, body: "original", deleted_at: null }
+    { author: null, profile: null, body: "original", deleted_at: null }
   );
   assert.equal(
     parse(MessageSchema, {
@@ -231,4 +231,25 @@ it("a reply's preview is optional and validates its content state", () => {
       false
     );
   }
+});
+
+it("changed profiles name the server or DM channel they belong to", () => {
+  const profile = {
+    id: "00000000-0000-4000-8000-000000000005",
+    display_name: "Ada",
+    updated_at: base.updated_at,
+  };
+  const server = { host: "localhost", server_id: base.id, profile };
+  assert.deepEqual(
+    parseVariant(WsUpdateSchema, { type: "profile_upserted", data: server })
+      .data,
+    server
+  );
+  assert.equal(
+    ok(WsUpdateSchema, {
+      type: "profile_upserted",
+      data: { host: "localhost", profile },
+    }),
+    false
+  );
 });

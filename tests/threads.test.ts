@@ -122,7 +122,12 @@ it("untitled threads show the first line of their starter message", () => {
     assert.equal(
       threadTitle({
         title: null,
-        starter_preview: { author: null, body, deleted_at: null },
+        starter_preview: {
+          author: null,
+          profile: null,
+          body,
+          deleted_at: null,
+        },
       }),
       title
     );
@@ -133,6 +138,7 @@ it("untitled threads show the first line of their starter message", () => {
       title: null,
       starter_preview: {
         author: null,
+        profile: null,
         body: null,
         deleted_at: "2026-12-18T23:06:00Z",
       },

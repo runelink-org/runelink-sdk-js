@@ -4,6 +4,7 @@ import { ServerChannelSchema } from "./channel.js";
 import { detailsUpdateFields } from "./edit.js";
 import { HostSchema } from "./host.js";
 import { ExactStruct, NullDefault, Timestamp } from "./primitives.js";
+import { ProfileSchema } from "./profile.js";
 import { ServerIdSchema, ServerRefSchema } from "./ref.js";
 import { UserRefSchema, UserSchema } from "./user.js";
 
@@ -68,6 +69,8 @@ export const ServerMembershipSchema = Schema.Struct({
 export const FullServerMembershipSchema = Schema.Struct({
   server: ServerSchema,
   user: UserSchema,
+  // Their server profile, if they have one
+  profile: NullDefault(ProfileSchema),
   role: ServerRoleSchema,
   joined_at: Timestamp,
   updated_at: Timestamp,
@@ -76,6 +79,8 @@ export const FullServerMembershipSchema = Schema.Struct({
 
 export const ServerMemberSchema = Schema.Struct({
   user: UserSchema,
+  // Their server profile, if they have one
+  profile: NullDefault(ProfileSchema),
   role: ServerRoleSchema,
   joined_at: Timestamp,
   updated_at: Timestamp,
