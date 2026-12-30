@@ -31,17 +31,20 @@ import type {
   SupportedCapabilities,
 } from "./capability.js";
 import {
-  RunelinkAuthError,
   RunelinkBadRequestError,
   RunelinkConflictError,
   RunelinkConnectionError,
   RunelinkDisconnectedError,
   RunelinkDuplicateMessageError,
+  RunelinkForbiddenError,
   RunelinkIncompatibleHostError,
   RunelinkInternalError,
   RunelinkInvalidRequestError,
   RunelinkNotFoundError,
+  RunelinkPeerUnreachableError,
   RunelinkProtocolError,
+  RunelinkUnauthenticatedError,
+  RunelinkUnavailableError,
   RunelinkUnsupportedCapabilityError,
 } from "./errors.js";
 import type {
@@ -66,7 +69,7 @@ import type {
   WsRequest,
   WsUpdate,
 } from "./protocol.js";
-import { hostClientWsUrl } from "./schema/host.js";
+import { HostSchema, hostClientWsUrl } from "./schema/host.js";
 import { MessageRefSchema } from "./schema/ref.js";
 import type { Host } from "./schema/host.js";
 
@@ -119,6 +122,10 @@ const decodeSupportedCapabilities = Schema.decodeUnknownSync(
 // The `details` of a `duplicate_message` error
 const decodeDuplicateMessage = Schema.decodeUnknownOption(
   Schema.Struct({ message_ref: MessageRefSchema })
+);
+// The `details` of a `peer_unreachable` error
+const decodeUnreachablePeer = Schema.decodeUnknownOption(
+  Schema.Struct({ host: HostSchema })
 );
 
 export type Status =
@@ -364,8 +371,11 @@ function hostError(
   | RunelinkProtocolError {
   const fields = { hostMessage: error.message, details: error.details };
   switch (error.code) {
-    case "auth_error": {
-      return new RunelinkAuthError(fields);
+    case "unauthenticated": {
+      return new RunelinkUnauthenticatedError(fields);
+    }
+    case "forbidden": {
+      return new RunelinkForbiddenError(fields);
     }
     case "bad_request": {
       return new RunelinkBadRequestError(fields);
@@ -395,6 +405,19 @@ function hostError(
         capability,
         issue: error.message,
       });
+    }
+    case "peer_unreachable": {
+      return Option.match(decodeUnreachablePeer(error.details), {
+        onNone: () =>
+          new RunelinkProtocolError({
+            reason: "Invalid details in a peer_unreachable error",
+          }),
+        onSome: ({ host: peer }) =>
+          new RunelinkPeerUnreachableError({ host: peer, ...fields }),
+      });
+    }
+    case "unavailable": {
+      return new RunelinkUnavailableError(fields);
     }
     default: {
       return new RunelinkInternalError({ code: error.code, ...fields });
