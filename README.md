@@ -79,13 +79,13 @@ Errors are `Schema.TaggedError` classes, so they can be handled with `Effect.cat
 - The host's error replies, each with the host's `hostMessage` and `details`, together the `RunelinkHostError` union:
   - `RunelinkUnauthenticatedError`: the request needs a login, or its credentials are wrong, expired, or revoked. It is never about a permission, so apps can log in again.
   - `RunelinkForbiddenError`: the user isn't allowed to do this, such as an action that needs a server admin
-  - `RunelinkBadRequestError`: the host rejected the request as invalid. If one field is, such as a title that is too long, `details` has its name in the protocol as `field`.
+  - `RunelinkBadRequestError`: the host rejected the request as invalid. For some fields, such as a title that is too long, `details` has the name in the protocol as `field`.
   - `RunelinkNotFoundError`: a resource the request names does not exist, or the user may not know that it does, such as a private server they aren't in
   - `RunelinkConflictError`: the request conflicts with the resource's current state, such as an edit of an outdated version or a duplicate
   - `RunelinkDuplicateMessageError`: the author already sent a message with the new message's `idempotency_key`, so it wasn't sent again. Its `messageRef` names the original message.
   - `RunelinkPeerUnreachableError`: the host could not reach the peer host named by `host`, which the request needs, or got no answer from it in time, so that it may still have carried out the request
   - `RunelinkUnavailableError`: the host can't do this right now, so try again
-  - `RunelinkInternalError`: the host failed to complete the request, or replied with an error `code` the SDK does not know
+  - `RunelinkInternalError`: the host failed to complete the request, or replied with an error `code` or `details` the SDK does not know
 - `RunelinkConnectionError`: the websocket closed or could not open, with its close `code` and `reason`. For a `url` with credentials, a query, or a fragment, or one the SDK does not recognize, `cause` keeps only a short summary of what failed, since the socket's error may quote the URL.
 - `RunelinkIncompatibleHostError`: capability negotiation failed
 - `RunelinkUnsupportedCapabilityError`: the request needs a capability that this client does not offer or the host did not agree to, or the host replied that it does not support it. It fails without closing the connection.

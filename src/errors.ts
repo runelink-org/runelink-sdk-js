@@ -113,7 +113,7 @@ export class RunelinkUnavailableError extends Schema.TaggedError<RunelinkUnavail
 
 /**
  * The host failed to complete the request (`internal_error`), or replied with
- * an error `code` this SDK does not know.
+ * an error `code` or `details` this SDK does not know.
  */
 export class RunelinkInternalError extends Schema.TaggedError<RunelinkInternalError>()(
   "RunelinkInternalError",

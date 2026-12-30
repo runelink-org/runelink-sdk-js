@@ -457,7 +457,7 @@ it.effect("unreachable peer errors name the peer", () =>
     const error = yield* reply({ host: "peer.example" });
     assert.ok(error._tag === "RunelinkPeerUnreachableError");
     assert.equal(error.host, "peer.example");
-    assert.equal((yield* reply(null))._tag, "RunelinkProtocolError");
+    assert.equal((yield* reply(null))._tag, "RunelinkInternalError");
   })
 );
 it.effect("duplicate message errors name the original message", () =>
@@ -486,7 +486,7 @@ it.effect("duplicate message errors name the original message", () =>
       assert.deepEqual(error.messageRef, messageRef);
       assert.equal(error.message, "Already sent");
     }
-    assert.equal((yield* reply(null))._tag, "RunelinkProtocolError");
+    assert.equal((yield* reply(null))._tag, "RunelinkInternalError");
   })
 );
 it.effect("secure-only host connections never fall back to ws", () =>

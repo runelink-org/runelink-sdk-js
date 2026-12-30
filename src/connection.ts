@@ -365,10 +365,7 @@ function hostError(
   error: WsError,
   host: string,
   capability: string
-):
-  | RunelinkHostError
-  | RunelinkUnsupportedCapabilityError
-  | RunelinkProtocolError {
+): RunelinkHostError | RunelinkUnsupportedCapabilityError {
   const fields = { hostMessage: error.message, details: error.details };
   switch (error.code) {
     case "unauthenticated": {
@@ -387,17 +384,10 @@ function hostError(
       return new RunelinkConflictError(fields);
     }
     case "duplicate_message": {
-      return Option.match(decodeDuplicateMessage(error.details), {
-        onNone: () =>
-          new RunelinkProtocolError({
-            reason: "Invalid details in a duplicate_message error",
-          }),
-        onSome: ({ message_ref }) =>
-          new RunelinkDuplicateMessageError({
-            messageRef: message_ref,
-            ...fields,
-          }),
-      });
+      const details = decodeDuplicateMessage(error.details);
+      if (Option.isNone(details)) break;
+      const messageRef = details.value.message_ref;
+      return new RunelinkDuplicateMessageError({ messageRef, ...fields });
     }
     case "unsupported_capability": {
       return new RunelinkUnsupportedCapabilityError({
@@ -407,22 +397,15 @@ function hostError(
       });
     }
     case "peer_unreachable": {
-      return Option.match(decodeUnreachablePeer(error.details), {
-        onNone: () =>
-          new RunelinkProtocolError({
-            reason: "Invalid details in a peer_unreachable error",
-          }),
-        onSome: ({ host: peer }) =>
-          new RunelinkPeerUnreachableError({ host: peer, ...fields }),
-      });
+      const details = decodeUnreachablePeer(error.details);
+      if (Option.isNone(details)) break;
+      return new RunelinkPeerUnreachableError({ ...details.value, ...fields });
     }
     case "unavailable": {
       return new RunelinkUnavailableError(fields);
     }
-    default: {
-      return new RunelinkInternalError({ code: error.code, ...fields });
-    }
   }
+  return new RunelinkInternalError({ code: error.code, ...fields });
 }
 
 /** Whether a welcome agrees to and resolves exactly the offered capabilities. */
