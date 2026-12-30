@@ -66,8 +66,8 @@ const capabilityVersion = {
   },
   users: {
     create: "2026.10.16",
-    read: "2026.12.25",
-    update: "2026.12.24",
+    read: "2026.12.30",
+    update: "2026.12.30",
     delete: "2026.10.16",
     events: "2026.12.24",
   },
