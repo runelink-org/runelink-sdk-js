@@ -92,6 +92,13 @@ export const ServerMembershipUpdateSchema = ExactStruct({
   role: ServerRoleSchema,
 });
 
+// Moves a server to an index among the servers a user is in, which only changes
+// the order they see. Indices past the end place it last.
+export const ServerMoveSchema = ExactStruct({
+  // A u32 on the host
+  index: Schema.Finite.check(Schema.isUint32()),
+});
+
 export type Server = typeof ServerSchema.Type;
 export type ServerVisibility = typeof ServerVisibilitySchema.Type;
 export type ServerPreview = typeof ServerPreviewSchema.Type;
@@ -103,6 +110,7 @@ export type FullServerMembership = typeof FullServerMembershipSchema.Type;
 export type ServerMember = typeof ServerMemberSchema.Type;
 export type NewServerMembership = typeof NewServerMembershipSchema.Type;
 export type ServerMembershipUpdate = typeof ServerMembershipUpdateSchema.Type;
+export type ServerMove = typeof ServerMoveSchema.Type;
 
 export const ServerUpdateSchema = ExactStruct({
   ...detailsUpdateFields,

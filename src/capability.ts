@@ -81,6 +81,7 @@ const capabilityVersion = {
     create: "2026.12.25",
     read: "2026.12.26",
     delete: "2026.11.27",
+    move: "2026.12.30",
     events: "2026.12.25",
   },
   serverInvites: {
@@ -174,6 +175,7 @@ const capabilityVersions = {
     create: [capabilityVersion.servers.create],
     read: [capabilityVersion.servers.read],
     delete: [capabilityVersion.servers.delete],
+    move: [capabilityVersion.servers.move],
     events: [capabilityVersion.servers.events],
   },
   serverInvites: {
@@ -252,6 +254,7 @@ const clientWsCapabilityCatalog = freezeCapabilities({
   "servers.create": capabilityVersions.servers.create,
   "servers.read": capabilityVersions.servers.read,
   "servers.delete": capabilityVersions.servers.delete,
+  "servers.move": capabilityVersions.servers.move,
   "server-invites.read": capabilityVersions.serverInvites.read,
   "server-invites.write": capabilityVersions.serverInvites.write,
   "server-bans.read": capabilityVersions.serverBans.read,
@@ -376,6 +379,9 @@ export function requestCapability(request: WsRequest): ClientWsCapabilityId {
     case "servers_delete": {
       return "servers.delete";
     }
+    case "servers_move": {
+      return "servers.move";
+    }
     case "invites_get_by_server": {
       return "server-invites.read";
     }
@@ -489,6 +495,9 @@ export function updateCapability(update: WsUpdate): ClientWsCapabilityId {
     case "server_upserted":
     case "server_deleted": {
       return "servers.events";
+    }
+    case "servers_moved": {
+      return "servers.move";
     }
     case "channel_upserted":
     case "channel_deleted": {
