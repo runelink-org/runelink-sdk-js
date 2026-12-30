@@ -89,6 +89,7 @@ import {
   UserAssetLimitsSchema,
   UserAssetLimitsUpdateSchema,
   UserRefSchema,
+  UserProfileSchema,
   UserSchema,
   UserUpdateSchema,
 } from "./schema/index.js";
@@ -681,8 +682,8 @@ export const WsReplySchema = Schema.Union([
   dataVariant("apps_authorize", AppAuthorizationSchema),
   dataVariant("users_create", UserSchema),
   dataVariant("users_get_all", Schema.Array(UserSchema)),
-  dataVariant("users_get_by_ref", UserSchema),
-  dataVariant("users_update", UserSchema),
+  dataVariant("users_get_by_ref", UserProfileSchema),
+  dataVariant("users_update", UserProfileSchema),
   unitVariant("users_delete"),
   dataVariant("memberships_get_by_user", Schema.Array(ServerMembershipSchema)),
   dataVariant(
