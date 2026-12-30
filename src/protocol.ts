@@ -71,6 +71,7 @@ import {
   ServerInviteUpdateSchema,
   ServerMemberSchema,
   ServerMembershipSchema,
+  ServerMoveSchema,
   ServerPreviewSchema,
   ServerSchema,
   ServerWithChannelsSchema,
@@ -260,6 +261,14 @@ export const WsRequestSchema = Schema.Union([
     "servers_delete",
     Schema.Struct({
       server_ref: ServerRefSchema,
+    })
+  ),
+  // Moves a server among those the authenticated user is in
+  dataVariant(
+    "servers_move",
+    Schema.Struct({
+      server_ref: ServerRefSchema,
+      server_move: ServerMoveSchema,
     })
   ),
   dataVariant(
@@ -635,6 +644,8 @@ export const WsReplySchema = Schema.Union([
   dataVariant("servers_get_by_id", ServerSchema),
   dataVariant("servers_get_with_channels", ServerWithChannelsSchema),
   unitVariant("servers_delete"),
+  // The servers the user is in, in their new order
+  dataVariant("servers_move", Schema.Array(ServerRefSchema)),
   dataVariant("invites_create", ServerInviteSchema),
   dataVariant("invites_get_by_server", Schema.Array(ServerInviteSchema)),
   dataVariant("invites_update", ServerInviteSchema),
@@ -710,6 +721,14 @@ export const WsUpdateSchema = Schema.Union([
     "server_deleted",
     Schema.Struct({
       server_ref: ServerRefSchema,
+    })
+  ),
+  // The servers the authenticated user is in, in the order they moved them to.
+  // Any others come after these, in the order they joined them.
+  dataVariant(
+    "servers_moved",
+    Schema.Struct({
+      server_refs: Schema.Array(ServerRefSchema),
     })
   ),
   dataVariant("channel_upserted", ServerChannelSchema),
@@ -879,6 +898,7 @@ export const REPLY_TYPE_BY_REQUEST_TYPE = {
   servers_get_by_id: "servers_get_by_id",
   servers_get_with_channels: "servers_get_with_channels",
   servers_delete: "servers_delete",
+  servers_move: "servers_move",
   servers_get_preview: "servers_get_preview",
   invites_create: "invites_create",
   invites_get_by_server: "invites_get_by_server",
