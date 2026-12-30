@@ -9,6 +9,7 @@ export * from "./invite.js";
 export * from "./login.js";
 export * from "./message.js";
 export * from "./presence.js";
+export * from "./profile.js";
 export * from "./read-position.js";
 export * from "./thread.js";
 export * from "./metadata.js";

@@ -3,7 +3,7 @@ import { MessageUpdateSchema } from "./schema/message.js";
 import { ServerUpdateSchema } from "./schema/server.js";
 import { ServerChannelUpdateSchema } from "./schema/channel.js";
 import { HostSchema } from "./schema/host.js";
-import { Timestamp, Uuid } from "./schema/primitives.js";
+import { ExactStruct, Timestamp, Uuid } from "./schema/primitives.js";
 import {
   AppAuthorizationPreviewSchema,
   AppAuthorizationRequestSchema,
@@ -20,12 +20,14 @@ import {
   ChannelTypingSchema,
   ChosenPresenceStatusSchema,
   CreatedApiTokenSchema,
+  DmChannelIdSchema,
   DmChannelMemberSchema,
   DmChannelMembershipSchema,
   DmChannelRefSchema,
   DmChannelSchema,
   DmChannelUpdateSchema,
   FullDmChannelMembershipSchema,
+  FullProfileSchema,
   FullServerMembershipSchema,
   DmChannelMembershipUpdateSchema,
   NewDmChannelMembershipSchema,
@@ -45,6 +47,7 @@ import {
   NewLinkedAccountSchema,
   NewMessageSchema,
   NewPasswordSchema,
+  NewProfileSchema,
   NewServerInviteSchema,
   NewServerMembershipSchema,
   ServerMembershipUpdateSchema,
@@ -52,6 +55,9 @@ import {
   NewServerSchema,
   NewUserSchema,
   OidcDiscoveryDocumentSchema,
+  OwnedProfileSchema,
+  ProfileRefSchema,
+  ProfileUpdateSchema,
   ReadPositionSchema,
   ReadPositionSummarySchema,
   CreatedServerThreadSchema,
@@ -65,6 +71,7 @@ import {
   ThreadPageCursorCheck,
   MessageRefSchema,
   ServerChannelIdSchema,
+  ServerIdSchema,
   TextChannelIdSchema,
   ServerChannelRefSchema,
   ServerRefSchema,
@@ -227,6 +234,16 @@ export const WsRequestSchema = Schema.Union([
       server_ref: ServerRefSchema,
       user_ref: UserRefSchema,
       membership_update: ServerMembershipUpdateSchema,
+    })
+  ),
+  // Changes the authenticated user's server profile, which they get with the
+  // first change and lose once it is empty
+  dataVariant(
+    "memberships_update_profile",
+    Schema.Struct({
+      server_ref: ServerRefSchema,
+      user_ref: UserRefSchema,
+      profile_update: ProfileUpdateSchema,
     })
   ),
   dataVariant(
@@ -466,6 +483,36 @@ export const WsRequestSchema = Schema.Union([
       message_ref: MessageRefSchema,
     })
   ),
+  // Creates a message profile, which only admins of its server or group DM
+  // channel can
+  dataVariant(
+    "profiles_create",
+    Schema.Union([
+      ExactStruct({
+        host: HostSchema,
+        server_id: ServerIdSchema,
+        new_profile: NewProfileSchema,
+      }),
+      ExactStruct({
+        host: HostSchema,
+        dm_channel_id: DmChannelIdSchema,
+        new_profile: NewProfileSchema,
+      }),
+    ])
+  ),
+  // Gets a server profile or message profile with its bio
+  dataVariant(
+    "profiles_get_by_ref",
+    Schema.Struct({ profile_ref: ProfileRefSchema })
+  ),
+  // Changes a message profile, along with every message that shows it
+  dataVariant(
+    "profiles_update",
+    Schema.Struct({
+      profile_ref: ProfileRefSchema,
+      profile_update: ProfileUpdateSchema,
+    })
+  ),
   // Starts uploading a file to the asset store that a text channel's messages
   // use
   dataVariant(
@@ -693,6 +740,7 @@ export const WsReplySchema = Schema.Union([
   dataVariant("memberships_get_by_user_and_server", ServerMemberSchema),
   dataVariant("memberships_create", FullServerMembershipSchema),
   dataVariant("memberships_update", FullServerMembershipSchema),
+  dataVariant("memberships_update_profile", FullServerMembershipSchema),
   unitVariant("memberships_delete"),
   dataVariant("servers_update", ServerSchema),
   dataVariant("servers_create", ServerSchema),
@@ -725,6 +773,9 @@ export const WsReplySchema = Schema.Union([
   dataVariant("messages_get_by_text_channel", MessagePageSchema),
   dataVariant("messages_get_by_id", MessageSchema),
   dataVariant("messages_delete", MessageSchema),
+  dataVariant("profiles_create", FullProfileSchema),
+  dataVariant("profiles_get_by_ref", FullProfileSchema),
+  dataVariant("profiles_update", FullProfileSchema),
   dataVariant("assets_create", AssetUploadSchema),
   dataVariant("assets_complete", AssetSchema),
   unitVariant("assets_delete"),
@@ -807,6 +858,9 @@ export const WsUpdateSchema = Schema.Union([
     })
   ),
   dataVariant("message_upserted", MessageSchema),
+  // A message profile that messages link to was changed. Server profiles change
+  // with `membership_upserted` instead.
+  dataVariant("profile_upserted", OwnedProfileSchema),
   dataVariant("dm_channel_upserted", DmChannelSchema),
   dataVariant(
     "dm_channel_deleted",
@@ -957,6 +1011,7 @@ export const REPLY_TYPE_BY_REQUEST_TYPE = {
   memberships_get_by_user_and_server: "memberships_get_by_user_and_server",
   memberships_create: "memberships_create",
   memberships_update: "memberships_update",
+  memberships_update_profile: "memberships_update_profile",
   memberships_delete: "memberships_delete",
   servers_update: "servers_update",
   servers_create: "servers_create",
@@ -987,6 +1042,9 @@ export const REPLY_TYPE_BY_REQUEST_TYPE = {
   messages_get_by_text_channel: "messages_get_by_text_channel",
   messages_get_by_id: "messages_get_by_id",
   messages_delete: "messages_delete",
+  profiles_create: "profiles_create",
+  profiles_get_by_ref: "profiles_get_by_ref",
+  profiles_update: "profiles_update",
   assets_create: "assets_create",
   assets_complete: "assets_complete",
   assets_delete: "assets_delete",

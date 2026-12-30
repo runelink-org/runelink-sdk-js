@@ -4,15 +4,20 @@ import { AssetSchema } from "./asset.js";
 import { MetadataSchema } from "./metadata.js";
 import { HostSchema } from "./host.js";
 import { ExactStruct, NullDefault, Timestamp, Uuid } from "./primitives.js";
+import { ProfileSchema } from "./profile.js";
 import {
   AssetIdSchema,
   MessageIdSchema,
+  ProfileIdSchema,
   ServerThreadIdSchema,
   TextChannelIdSchema,
 } from "./ref.js";
 import { UserRefSchema, UserSchema } from "./user.js";
 
-const replyPreviewFields = { author: Schema.NullOr(UserSchema) };
+const replyPreviewFields = {
+  author: Schema.NullOr(UserSchema),
+  profile: NullDefault(ProfileSchema),
+};
 
 // The message that a reply is to, as of when the reply was read
 export const MessageReplyPreviewSchema = Schema.Union([
@@ -35,6 +40,8 @@ const messageFields = {
   host: HostSchema,
   text_channel_id: TextChannelIdSchema,
   author: Schema.NullOr(UserSchema),
+  // The message profile that is shown in place of the author's own
+  profile: NullDefault(ProfileSchema),
   // A message in the same text channel
   reply_to: Schema.NullOr(MessageIdSchema),
   // Set whenever `reply_to` is, by hosts that send it
@@ -50,6 +57,8 @@ const messageFields = {
   ),
   edited_at: NullDefault(Timestamp),
   created_at: Timestamp,
+  // The time to show in place of `created_at`, which messages stay ordered by
+  displayed_created_at: NullDefault(Timestamp),
   // Preserve sub-millisecond precision for edit preconditions.
   updated_at: Timestamp,
 };
@@ -94,6 +103,13 @@ export const NewMessageSchema = Schema.Struct({
     Schema.NullOr,
     Schema.optional
   ),
+  // A message profile of the server or DM channel to show in place of the
+  // author's own. Only its admins can set this or `displayed_created_at`, and
+  // neither can be changed afterwards.
+  profile_id: ProfileIdSchema.pipe(Schema.NullOr, Schema.optional),
+  // A time to show in place of when the message is sent, such as that of what
+  // it was copied from
+  displayed_created_at: Timestamp.pipe(Schema.NullOr, Schema.optional),
 });
 
 // A page of a text channel's messages, newest first

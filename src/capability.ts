@@ -73,7 +73,7 @@ const capabilityVersion = {
   },
   memberships: {
     read: "2026.12.25",
-    write: "2026.12.25",
+    write: "2026.12.30",
     events: "2026.12.25",
   },
   servers: {
@@ -102,7 +102,7 @@ const capabilityVersion = {
   },
   messages: {
     update: "2026.12.30",
-    create: "2026.12.27",
+    create: "2026.12.30",
     read: "2026.12.18",
     delete: "2026.12.18",
     events: "2026.12.18",
@@ -126,13 +126,18 @@ const capabilityVersion = {
     status: "2026.11.28",
     typing: "2026.11.28",
   },
+  profiles: {
+    read: "2026.12.30",
+    write: "2026.12.30",
+    events: "2026.12.30",
+  },
   readPositions: {
     read: "2026.12.19",
     write: "2026.12.19",
     events: "2026.12.27",
   },
   threads: {
-    create: "2026.12.27",
+    create: "2026.12.30",
     read: "2026.12.19",
     update: "2026.12.18",
     delete: "2026.12.18",
@@ -224,6 +229,11 @@ const capabilityVersions = {
     status: [capabilityVersion.presence.status],
     typing: [capabilityVersion.presence.typing],
   },
+  profiles: {
+    read: [capabilityVersion.profiles.read],
+    write: [capabilityVersion.profiles.write],
+    events: [capabilityVersion.profiles.events],
+  },
   readPositions: {
     read: [capabilityVersion.readPositions.read],
     write: [capabilityVersion.readPositions.write],
@@ -292,6 +302,9 @@ const clientWsCapabilityCatalog = freezeCapabilities({
   "dm-memberships.events": capabilityVersions.dmMemberships.events,
   "presence.status": capabilityVersions.presence.status,
   "presence.typing": capabilityVersions.presence.typing,
+  "profiles.read": capabilityVersions.profiles.read,
+  "profiles.write": capabilityVersions.profiles.write,
+  "profiles.events": capabilityVersions.profiles.events,
   "read-positions.read": capabilityVersions.readPositions.read,
   "read-positions.write": capabilityVersions.readPositions.write,
   "read-positions.events": capabilityVersions.readPositions.events,
@@ -371,6 +384,7 @@ export function requestCapability(request: WsRequest): ClientWsCapabilityId {
     }
     case "memberships_create":
     case "memberships_update":
+    case "memberships_update_profile":
     case "memberships_delete": {
       return "memberships.write";
     }
@@ -438,6 +452,13 @@ export function requestCapability(request: WsRequest): ClientWsCapabilityId {
     }
     case "messages_delete": {
       return "messages.delete";
+    }
+    case "profiles_get_by_ref": {
+      return "profiles.read";
+    }
+    case "profiles_create":
+    case "profiles_update": {
+      return "profiles.write";
     }
     case "assets_get_urls":
     case "assets_get_user_limits":
@@ -527,6 +548,9 @@ export function updateCapability(update: WsUpdate): ClientWsCapabilityId {
     }
     case "message_upserted": {
       return "messages.events";
+    }
+    case "profile_upserted": {
+      return "profiles.events";
     }
     case "dm_channel_upserted":
     case "dm_channel_deleted": {
