@@ -6,6 +6,7 @@ import { HostSchema } from "./host.js";
 import { ExactStruct, NullDefault, Timestamp } from "./primitives.js";
 import { ProfileSchema } from "./profile.js";
 import { ServerIdSchema, ServerRefSchema } from "./ref.js";
+import { ServerThreadSchema } from "./thread.js";
 import { UserRefSchema, UserSchema } from "./user.js";
 
 // Anyone can look up and join a public server. Only members can look up a
@@ -53,6 +54,14 @@ export const NewServerSchema = Schema.Struct({
 export const ServerWithChannelsSchema = Schema.Struct({
   server: ServerSchema,
   channels: Schema.Array(ServerChannelSchema),
+});
+
+// What to show of a server that a user is in before they open it
+export const JoinedServerSchema = Schema.Struct({
+  server: ServerSchema,
+  channels: Schema.Array(ServerChannelSchema),
+  // Those that aren't archived, except for forum posts
+  threads: Schema.Array(ServerThreadSchema),
 });
 
 export const ServerRoleSchema = Schema.Literals(["member", "admin"]);
@@ -109,6 +118,7 @@ export type ServerVisibility = typeof ServerVisibilitySchema.Type;
 export type ServerPreview = typeof ServerPreviewSchema.Type;
 export type NewServer = typeof NewServerSchema.Type;
 export type ServerWithChannels = typeof ServerWithChannelsSchema.Type;
+export type JoinedServer = typeof JoinedServerSchema.Type;
 export type ServerRole = typeof ServerRoleSchema.Type;
 export type ServerMembership = typeof ServerMembershipSchema.Type;
 export type FullServerMembership = typeof FullServerMembershipSchema.Type;

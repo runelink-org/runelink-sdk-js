@@ -78,6 +78,7 @@ import {
   TextChannelRefSchema,
   DocumentSchema,
   DocumentUpdateSchema,
+  JoinedServerSchema,
   ServerChannelMoveSchema,
   ServerChannelSchema,
   ServerBanSchema,
@@ -283,6 +284,14 @@ export const WsRequestSchema = Schema.Union([
     "servers_get_with_channels",
     Schema.Struct({
       server_ref: ServerRefSchema,
+    })
+  ),
+  // The servers on a host, the user's own by default, that the authenticated
+  // user is in, in no particular order
+  dataVariant(
+    "servers_get_joined",
+    Schema.Struct({
+      target_host: TargetHostSchema,
     })
   ),
   dataVariant(
@@ -749,6 +758,7 @@ export const WsReplySchema = Schema.Union([
   dataVariant("servers_get_preview", ServerPreviewSchema),
   dataVariant("servers_get_by_id", ServerSchema),
   dataVariant("servers_get_with_channels", ServerWithChannelsSchema),
+  dataVariant("servers_get_joined", Schema.Array(JoinedServerSchema)),
   unitVariant("servers_delete"),
   // The servers the user is in, in their new order
   dataVariant("servers_move", Schema.Array(ServerRefSchema)),
@@ -1018,6 +1028,7 @@ export const REPLY_TYPE_BY_REQUEST_TYPE = {
   servers_get_all: "servers_get_all",
   servers_get_by_id: "servers_get_by_id",
   servers_get_with_channels: "servers_get_with_channels",
+  servers_get_joined: "servers_get_joined",
   servers_delete: "servers_delete",
   servers_move: "servers_move",
   servers_get_preview: "servers_get_preview",
