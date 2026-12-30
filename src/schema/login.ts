@@ -69,6 +69,7 @@ export const NewPasswordSchema = Schema.Struct({
 // A new user that the user who creates it manages.
 export const NewLinkedAccountSchema = Schema.Struct({
   name: Schema.String,
+  display_name: Schema.String.pipe(Schema.NullOr, Schema.optional),
 });
 
 // Starts a session as one of the user's linked accounts.
