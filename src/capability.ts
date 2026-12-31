@@ -79,7 +79,7 @@ const capabilityVersion = {
   servers: {
     update: "2026.12.25",
     create: "2026.12.25",
-    read: "2026.12.26",
+    read: "2026.12.31",
     delete: "2026.11.27",
     move: "2026.12.30",
     events: "2026.12.25",
@@ -93,12 +93,12 @@ const capabilityVersion = {
     write: "2026.12.25",
   },
   channels: {
-    update: "2026.12.26",
-    create: "2026.12.26",
-    read: "2026.12.26",
+    update: "2026.12.31",
+    create: "2026.12.31",
+    read: "2026.12.31",
     delete: "2026.11.27",
-    move: "2026.12.26",
-    events: "2026.12.26",
+    move: "2026.12.31",
+    events: "2026.12.31",
   },
   messages: {
     update: "2026.12.30",
@@ -147,6 +147,7 @@ const capabilityVersion = {
   threadMemberships: {
     write: "2026.12.19",
   },
+  calls: "2026.12.31",
 } as const;
 
 // The current supported protocol versions of each capability
@@ -251,6 +252,7 @@ const capabilityVersions = {
   threadMemberships: {
     write: [capabilityVersion.threadMemberships.write],
   },
+  calls: [capabilityVersion.calls],
 };
 
 const clientWsCapabilityCatalog = freezeCapabilities({
@@ -317,6 +319,7 @@ const clientWsCapabilityCatalog = freezeCapabilities({
   "threads.delete": capabilityVersions.threads.delete,
   "threads.events": capabilityVersions.threads.events,
   "thread-memberships.write": capabilityVersions.threadMemberships.write,
+  calls: capabilityVersions.calls,
 });
 
 export type ClientWsCapabilityId = keyof typeof clientWsCapabilityCatalog;
@@ -525,6 +528,10 @@ export function requestCapability(request: WsRequest): ClientWsCapabilityId {
     case "threads_leave": {
       return "thread-memberships.write";
     }
+    case "calls_get_all":
+    case "calls": {
+      return "calls";
+    }
   }
 }
 
@@ -581,6 +588,10 @@ export function updateCapability(update: WsUpdate): ClientWsCapabilityId {
     case "thread_upserted":
     case "thread_deleted": {
       return "threads.events";
+    }
+    case "call_updated":
+    case "calls_stale": {
+      return "calls";
     }
   }
 }

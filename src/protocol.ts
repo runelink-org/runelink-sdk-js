@@ -18,6 +18,9 @@ import {
   AssetUrlsSchema,
   AuthTokenPasswordRequestSchema,
   AuthTokenRefreshRequestSchema,
+  CallReplySchema,
+  CallRequestSchema,
+  ChannelCallSchema,
   ChannelTypingSchema,
   ChosenPresenceStatusSchema,
   CreatedApiTokenSchema,
@@ -33,6 +36,7 @@ import {
   DmChannelMembershipUpdateSchema,
   NewDmChannelMembershipSchema,
   NewDmChannelSchema,
+  HostCallsSchema,
   JwksResponseSchema,
   LinkedAccountLoginSchema,
   LoginIdSchema,
@@ -101,6 +105,7 @@ import {
   UserProfileSchema,
   UserSchema,
   UserUpdateSchema,
+  VoiceChannelRefSchema,
 } from "./schema/index.js";
 import {
   CapabilityHelloSchema,
@@ -712,6 +717,21 @@ export const WsRequestSchema = Schema.Union([
       thread_ref: ServerThreadRefSchema,
     })
   ),
+  // The calls on a host, by default the one the client is connected to.
+  // Updates only cover changes, so get them after authenticating.
+  dataVariant(
+    "calls_get_all",
+    Schema.Struct({
+      target_host: TargetHostSchema,
+    })
+  ),
+  dataVariant(
+    "calls",
+    Schema.Struct({
+      voice_channel_ref: VoiceChannelRefSchema,
+      call_request: CallRequestSchema,
+    })
+  ),
 ]);
 
 export const WsReplySchema = Schema.Union([
@@ -821,6 +841,8 @@ export const WsReplySchema = Schema.Union([
   unitVariant("threads_delete"),
   unitVariant("threads_join"),
   unitVariant("threads_leave"),
+  dataVariant("calls_get_all", HostCallsSchema),
+  dataVariant("calls", CallReplySchema),
 ]);
 
 export const WsUpdateSchema = Schema.Union([
@@ -920,6 +942,11 @@ export const WsUpdateSchema = Schema.Union([
       text_channel_id: TextChannelIdSchema,
     })
   ),
+  // Sent to every member of the voice channel's server
+  dataVariant("call_updated", ChannelCallSchema),
+  // The user's home host connected to a host of some of their servers. Updates
+  // of its calls may have been missed, so get them again.
+  dataVariant("calls_stale", Schema.Struct({ host: HostSchema })),
 ]);
 
 export const WsRequestEnvelopeSchema = dataVariant(
@@ -1089,6 +1116,8 @@ export const REPLY_TYPE_BY_REQUEST_TYPE = {
   threads_delete: "threads_delete",
   threads_join: "threads_join",
   threads_leave: "threads_leave",
+  calls_get_all: "calls_get_all",
+  calls: "calls",
 } as const satisfies Record<WsRequest["type"], WsReply["type"] | null>;
 
 /** The reply to a request of the given type. */

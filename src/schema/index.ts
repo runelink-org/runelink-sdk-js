@@ -3,6 +3,7 @@ export * from "./app.js";
 export * from "./asset.js";
 export * from "./auth.js";
 export * from "./ban.js";
+export * from "./call.js";
 export * from "./channel.js";
 export * from "./dm.js";
 export * from "./invite.js";

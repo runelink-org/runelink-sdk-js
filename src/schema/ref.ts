@@ -9,6 +9,7 @@ import { Uuid } from "./primitives.js";
 export const ServerIdSchema = Uuid.pipe(Schema.brand("ServerId"));
 export const ServerChannelIdSchema = Uuid.pipe(Schema.brand("ServerChannelId"));
 export const TextChannelIdSchema = Uuid.pipe(Schema.brand("TextChannelId"));
+export const VoiceChannelIdSchema = Uuid.pipe(Schema.brand("VoiceChannelId"));
 export const MessageIdSchema = Uuid.pipe(Schema.brand("MessageId"));
 export const DmChannelIdSchema = Uuid.pipe(Schema.brand("DmChannelId"));
 export const ServerThreadIdSchema = Uuid.pipe(Schema.brand("ServerThreadId"));
@@ -18,6 +19,7 @@ export const ProfileIdSchema = Uuid.pipe(Schema.brand("ProfileId"));
 export type ServerId = typeof ServerIdSchema.Type;
 export type ServerChannelId = typeof ServerChannelIdSchema.Type;
 export type TextChannelId = typeof TextChannelIdSchema.Type;
+export type VoiceChannelId = typeof VoiceChannelIdSchema.Type;
 export type MessageId = typeof MessageIdSchema.Type;
 export type DmChannelId = typeof DmChannelIdSchema.Type;
 export type ServerThreadId = typeof ServerThreadIdSchema.Type;
@@ -29,6 +31,7 @@ export type ResourceId =
   | ServerId
   | ServerChannelId
   | TextChannelId
+  | VoiceChannelId
   | MessageId
   | DmChannelId
   | ServerThreadId
@@ -51,6 +54,7 @@ function resourceRefSchema<Id extends Schema.Top>(id: Id) {
 export const ServerRefSchema = resourceRefSchema(ServerIdSchema);
 export const ServerChannelRefSchema = resourceRefSchema(ServerChannelIdSchema);
 export const TextChannelRefSchema = resourceRefSchema(TextChannelIdSchema);
+export const VoiceChannelRefSchema = resourceRefSchema(VoiceChannelIdSchema);
 export const MessageRefSchema = resourceRefSchema(MessageIdSchema);
 export const DmChannelRefSchema = resourceRefSchema(DmChannelIdSchema);
 export const ServerThreadRefSchema = resourceRefSchema(ServerThreadIdSchema);
@@ -60,6 +64,7 @@ export const ProfileRefSchema = resourceRefSchema(ProfileIdSchema);
 export type ServerRef = ResourceRef<ServerId>;
 export type ServerChannelRef = ResourceRef<ServerChannelId>;
 export type TextChannelRef = ResourceRef<TextChannelId>;
+export type VoiceChannelRef = ResourceRef<VoiceChannelId>;
 export type MessageRef = ResourceRef<MessageId>;
 export type DmChannelRef = ResourceRef<DmChannelId>;
 export type ServerThreadRef = ResourceRef<ServerThreadId>;
@@ -105,4 +110,12 @@ export function textChannelRefOf(owner: {
   readonly text_channel_id: TextChannelId;
 }): TextChannelRef {
   return { host: owner.host, id: owner.text_channel_id };
+}
+
+/** The voice channel that a server voice channel owns, on the same host. */
+export function voiceChannelRefOf(owner: {
+  readonly host: Host;
+  readonly voice_channel_id: VoiceChannelId;
+}): VoiceChannelRef {
+  return { host: owner.host, id: owner.voice_channel_id };
 }
