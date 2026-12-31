@@ -270,3 +270,31 @@ it("changed profiles name the server or DM channel they belong to", () => {
     false
   );
 });
+
+it("reactions leave out empty lists of the user's own, and updates have none", () => {
+  const counts = [{ emoji: "👍", count: 2 }];
+  const reactions = { counts, updated_at: base.updated_at };
+  const message = { ...base, body: "hello", deleted_at: null };
+  assert.equal(parse(MessageSchema, message).reactions, null);
+  assert.deepEqual(parse(MessageSchema, { ...message, reactions }).reactions, {
+    ...reactions,
+    own: [],
+  });
+  const changes = [
+    {
+      user_ref: { name: "alice", host: "localhost" },
+      emoji: "👍",
+      reacted: true,
+    },
+  ];
+  const update = parseVariant(WsUpdateSchema, {
+    type: "reactions_updated",
+    data: {
+      text_channel_ref: { host: base.host, id: base.text_channel_id },
+      messages: [{ message_id: base.id, ...reactions, changes }],
+    },
+  });
+  assert.deepEqual(update.data.messages, [
+    { message_id: base.id, ...reactions, changes },
+  ]);
+});
