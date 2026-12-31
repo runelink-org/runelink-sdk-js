@@ -539,6 +539,8 @@ export const WsRequestSchema = Schema.Union([
     Schema.Struct({
       host: HostSchema,
       asset_ids: Schema.Array(AssetIdSchema),
+      // Whether browsers save the files, rather than show those they can
+      download: Schema.Boolean.pipe(Schema.optional),
     })
   ),
   // Only host admins get and change limits, of their own host. These are how
