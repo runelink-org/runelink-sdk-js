@@ -132,6 +132,10 @@ const capabilityVersion = {
     write: "2026.12.30",
     events: "2026.12.30",
   },
+  reactions: {
+    write: "2026.12.31",
+    events: "2026.12.31",
+  },
   readPositions: {
     read: "2026.12.19",
     write: "2026.12.19",
@@ -236,6 +240,10 @@ const capabilityVersions = {
     write: [capabilityVersion.profiles.write],
     events: [capabilityVersion.profiles.events],
   },
+  reactions: {
+    write: [capabilityVersion.reactions.write],
+    events: [capabilityVersion.reactions.events],
+  },
   readPositions: {
     read: [capabilityVersion.readPositions.read],
     write: [capabilityVersion.readPositions.write],
@@ -308,6 +316,8 @@ const clientWsCapabilityCatalog = freezeCapabilities({
   "profiles.read": capabilityVersions.profiles.read,
   "profiles.write": capabilityVersions.profiles.write,
   "profiles.events": capabilityVersions.profiles.events,
+  "reactions.write": capabilityVersions.reactions.write,
+  "reactions.events": capabilityVersions.reactions.events,
   "read-positions.read": capabilityVersions.readPositions.read,
   "read-positions.write": capabilityVersions.readPositions.write,
   "read-positions.events": capabilityVersions.readPositions.events,
@@ -457,6 +467,10 @@ export function requestCapability(request: WsRequest): ClientWsCapabilityId {
     case "messages_delete": {
       return "messages.delete";
     }
+    case "reactions_create":
+    case "reactions_delete": {
+      return "reactions.write";
+    }
     case "profiles_get_by_ref": {
       return "profiles.read";
     }
@@ -555,6 +569,9 @@ export function updateCapability(update: WsUpdate): ClientWsCapabilityId {
     }
     case "message_upserted": {
       return "messages.events";
+    }
+    case "reactions_updated": {
+      return "reactions.events";
     }
     case "profile_upserted": {
       return "profiles.events";

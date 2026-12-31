@@ -5,6 +5,7 @@ import { MetadataSchema } from "./metadata.js";
 import { HostSchema } from "./host.js";
 import { ExactStruct, NullDefault, Timestamp, Uuid } from "./primitives.js";
 import { ProfileSchema } from "./profile.js";
+import { MessageReactionsSchema } from "./reaction.js";
 import {
   AssetIdSchema,
   MessageIdSchema,
@@ -55,6 +56,10 @@ const messageFields = {
   attachments: Schema.Array(AssetSchema).pipe(
     Schema.withDecodingDefault(Effect.succeed([]))
   ),
+  // Only in replies to requests for messages, and null if no one ever reacted.
+  // Creating, editing, or deleting a message doesn't send them, since they
+  // change with `reactions_updated`.
+  reactions: NullDefault(MessageReactionsSchema),
   edited_at: NullDefault(Timestamp),
   created_at: Timestamp,
   // The time to show in place of `created_at`, which messages stay ordered by

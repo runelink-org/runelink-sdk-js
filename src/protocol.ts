@@ -61,6 +61,8 @@ import {
   OwnedProfileSchema,
   ProfileRefSchema,
   ProfileUpdateSchema,
+  MessageReactionsSchema,
+  ReactionsUpdateSchema,
   ReadPositionSchema,
   ReadPositionSummarySchema,
   CreatedServerThreadSchema,
@@ -497,6 +499,16 @@ export const WsRequestSchema = Schema.Union([
       message_ref: MessageRefSchema,
     })
   ),
+  // Reacts to a message with one Unicode emoji. Doing so again changes nothing.
+  dataVariant(
+    "reactions_create",
+    Schema.Struct({ message_ref: MessageRefSchema, emoji: Schema.String })
+  ),
+  // Takes a reaction of the authenticated user's back
+  dataVariant(
+    "reactions_delete",
+    Schema.Struct({ message_ref: MessageRefSchema, emoji: Schema.String })
+  ),
   // Creates a message profile, which only admins of its server or group DM
   // channel can
   dataVariant(
@@ -790,6 +802,8 @@ export const WsReplySchema = Schema.Union([
   dataVariant("messages_get_by_text_channel", MessagePageSchema),
   dataVariant("messages_get_by_id", MessageWithAssetUrlsSchema),
   dataVariant("messages_delete", MessageSchema),
+  dataVariant("reactions_create", MessageReactionsSchema),
+  dataVariant("reactions_delete", MessageReactionsSchema),
   dataVariant("profiles_create", FullProfileSchema),
   dataVariant("profiles_get_by_ref", FullProfileSchema),
   dataVariant("profiles_update", FullProfileSchema),
@@ -882,6 +896,7 @@ export const WsUpdateSchema = Schema.Union([
     })
   ),
   dataVariant("message_upserted", MessageSchema),
+  dataVariant("reactions_updated", ReactionsUpdateSchema),
   // A message profile that messages link to was changed. Server profiles change
   // with `membership_upserted` instead.
   dataVariant("profile_upserted", OwnedProfileSchema),
@@ -1067,6 +1082,8 @@ export const REPLY_TYPE_BY_REQUEST_TYPE = {
   messages_get_by_text_channel: "messages_get_by_text_channel",
   messages_get_by_id: "messages_get_by_id",
   messages_delete: "messages_delete",
+  reactions_create: "reactions_create",
+  reactions_delete: "reactions_delete",
   profiles_create: "profiles_create",
   profiles_get_by_ref: "profiles_get_by_ref",
   profiles_update: "profiles_update",

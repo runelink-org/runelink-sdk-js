@@ -68,6 +68,7 @@ const message = {
   reply_preview: null,
   thread_id: null,
   attachments: [],
+  reactions: null,
   body: "Test message",
   created_at: timestamp,
   displayed_created_at: null,
