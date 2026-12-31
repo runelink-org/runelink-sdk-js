@@ -103,13 +103,14 @@ const capabilityVersion = {
   messages: {
     update: "2026.12.30",
     create: "2026.12.30",
-    read: "2026.12.18",
+    read: "2026.12.31",
     delete: "2026.12.18",
     events: "2026.12.18",
   },
   assets: {
     read: "2026.12.27",
     write: "2026.12.27",
+    events: "2026.12.31",
   },
   dmChannels: {
     create: "2026.11.30",
@@ -213,6 +214,7 @@ const capabilityVersions = {
   assets: {
     read: [capabilityVersion.assets.read],
     write: [capabilityVersion.assets.write],
+    events: [capabilityVersion.assets.events],
   },
   dmChannels: {
     create: [capabilityVersion.dmChannels.create],
@@ -298,6 +300,7 @@ const clientWsCapabilityCatalog = freezeCapabilities({
   "servers.events": capabilityVersions.servers.events,
   "channels.events": capabilityVersions.channels.events,
   "messages.events": capabilityVersions.messages.events,
+  "assets.events": capabilityVersions.assets.events,
   "dm-channels.events": capabilityVersions.dmChannels.events,
   "dm-memberships.events": capabilityVersions.dmMemberships.events,
   "presence.status": capabilityVersions.presence.status,
@@ -527,6 +530,9 @@ export function requestCapability(request: WsRequest): ClientWsCapabilityId {
 
 export function updateCapability(update: WsUpdate): ClientWsCapabilityId {
   switch (update.type) {
+    case "asset_urls_updated": {
+      return "assets.events";
+    }
     case "user_upserted":
     case "user_deleted": {
       return "users.events";

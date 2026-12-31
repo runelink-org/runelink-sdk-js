@@ -1,6 +1,6 @@
 import * as Schema from "effect/Schema";
 import * as Effect from "effect/Effect";
-import { AssetSchema } from "./asset.js";
+import { AssetSchema, AssetUrlsSchema } from "./asset.js";
 import { MetadataSchema } from "./metadata.js";
 import { HostSchema } from "./host.js";
 import { ExactStruct, NullDefault, Timestamp, Uuid } from "./primitives.js";
@@ -81,6 +81,12 @@ export const MessageSchema = Schema.Union([
   DeletedMessageSchema,
 ]);
 
+// A message with the URLs of its attachments
+export const MessageWithAssetUrlsSchema = Schema.Union([
+  Schema.Struct({ ...ActiveMessageSchema.fields, ...AssetUrlsSchema.fields }),
+  Schema.Struct({ ...DeletedMessageSchema.fields, ...AssetUrlsSchema.fields }),
+]);
+
 // Chosen by a message's sender so that a retry can't create it twice. Each key
 // is used at most once on the text channel's host.
 export const MessageIdempotencyKeySchema = Uuid.pipe(
@@ -112,18 +118,21 @@ export const NewMessageSchema = Schema.Struct({
   displayed_created_at: Timestamp.pipe(Schema.NullOr, Schema.optional),
 });
 
-// A page of a text channel's messages, newest first
+// A page of a text channel's messages, newest first, with the URLs of their
+// attachments
 export const MessagePageSchema = Schema.Struct({
   messages: Schema.Array(MessageSchema),
   // Whether the channel has messages before the oldest on this page
   has_more_before: Schema.Boolean,
   // Whether the channel has messages after the newest on this page
   has_more_after: Schema.Boolean,
+  ...AssetUrlsSchema.fields,
 });
 
 export type ActiveMessage = typeof ActiveMessageSchema.Type;
 export type DeletedMessage = typeof DeletedMessageSchema.Type;
 export type Message = typeof MessageSchema.Type;
+export type MessageWithAssetUrls = typeof MessageWithAssetUrlsSchema.Type;
 export type NewMessage = typeof NewMessageSchema.Type;
 export type MessagePage = typeof MessagePageSchema.Type;
 export type MessageReplyPreview = typeof MessageReplyPreviewSchema.Type;

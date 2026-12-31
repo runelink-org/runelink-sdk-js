@@ -1,3 +1,4 @@
+import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { ExactStruct, HttpUrl, Timestamp } from "./primitives.js";
 import { AssetIdSchema } from "./ref.js";
@@ -41,6 +42,20 @@ export const AssetUrlSchema = Schema.Struct({
   url: HttpUrl,
   // When the URL stops working for new requests
   expires_at: Timestamp,
+});
+
+// URLs to download attachments of messages with, without requesting them. The
+// URLs of any others can still be requested.
+export const AssetUrlsSchema = Schema.Struct({
+  asset_urls: Schema.Array(AssetUrlSchema).pipe(
+    Schema.withDecodingDefault(Effect.succeed([]))
+  ),
+  // Assets whose URLs take longer to sign, so they follow in an
+  // `asset_urls_updated`, unless that fails. Replies only have these if their
+  // request allowed it, and wait for the URLs otherwise.
+  deferred_asset_urls: Schema.Array(AssetIdSchema).pipe(
+    Schema.withDecodingDefault(Effect.succeed([]))
+  ),
 });
 
 export const AssetLimitSchema = Schema.Struct({
@@ -89,3 +104,4 @@ export type Asset = typeof AssetSchema.Type;
 export type NewAsset = typeof NewAssetSchema.Type;
 export type AssetUpload = typeof AssetUploadSchema.Type;
 export type AssetUrl = typeof AssetUrlSchema.Type;
+export type AssetUrls = typeof AssetUrlsSchema.Type;
