@@ -14,9 +14,9 @@ const reactionFields = {
   // In the order of the oldest reaction that each emoji still has
   counts: Schema.Array(ReactionCountSchema),
   // When someone last reacted or took a reaction back. Replies and updates may
-  // arrive out of order, so keep the later ones. Those of deleted accounts go
-  // without changing this, so replace what is known with others of the same
-  // time.
+  // arrive out of order, so keep the later ones. Deleting an account removes
+  // its reactions without changing this, so on a tie, keep the one that arrived
+  // last.
   updated_at: Timestamp,
 };
 

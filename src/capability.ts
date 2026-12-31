@@ -467,8 +467,7 @@ export function requestCapability(request: WsRequest): ClientWsCapabilityId {
     case "messages_delete": {
       return "messages.delete";
     }
-    case "reactions_create":
-    case "reactions_delete": {
+    case "reactions_set": {
       return "reactions.write";
     }
     case "profiles_get_by_ref": {
