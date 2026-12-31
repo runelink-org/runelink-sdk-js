@@ -11,7 +11,7 @@ export const ReactionCountSchema = Schema.Struct({
 });
 
 const reactionFields = {
-  // In the order that the emoji were first used
+  // In the order of the oldest reaction that each emoji still has
   counts: Schema.Array(ReactionCountSchema),
   // When they last changed. Replies and updates may arrive out of order, so
   // keep the later ones.
