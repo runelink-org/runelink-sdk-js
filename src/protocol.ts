@@ -15,6 +15,7 @@ import {
   AssetStoreLimitsUpdateSchema,
   AssetUploadSchema,
   AssetUrlSchema,
+  AssetUrlsSchema,
   AuthTokenPasswordRequestSchema,
   AuthTokenRefreshRequestSchema,
   ChannelTypingSchema,
@@ -41,6 +42,7 @@ import {
   MessageIdSchema,
   MessagePageSchema,
   MessageSchema,
+  MessageWithAssetUrlsSchema,
   NewApiTokenSchema,
   NewAppAuthorizationSchema,
   NewAssetSchema,
@@ -456,6 +458,9 @@ export const WsRequestSchema = Schema.Union([
         Schema.isUint32(),
         Schema.isGreaterThanOrEqualTo(1)
       ).pipe(Schema.optional),
+      // Whether the URLs of attachments may follow in an update, rather than
+      // delay the reply
+      allow_deferred_asset_urls: Schema.Boolean.pipe(Schema.optional),
     }).check(
       Schema.makeFilter(
         (page) =>
@@ -475,6 +480,7 @@ export const WsRequestSchema = Schema.Union([
     "messages_get_by_id",
     Schema.Struct({
       message_ref: MessageRefSchema,
+      allow_deferred_asset_urls: Schema.Boolean.pipe(Schema.optional),
     })
   ),
   dataVariant(
@@ -771,7 +777,7 @@ export const WsReplySchema = Schema.Union([
   dataVariant("messages_update", MessageSchema),
   dataVariant("messages_create", MessageSchema),
   dataVariant("messages_get_by_text_channel", MessagePageSchema),
-  dataVariant("messages_get_by_id", MessageSchema),
+  dataVariant("messages_get_by_id", MessageWithAssetUrlsSchema),
   dataVariant("messages_delete", MessageSchema),
   dataVariant("profiles_create", FullProfileSchema),
   dataVariant("profiles_get_by_ref", FullProfileSchema),
@@ -818,6 +824,13 @@ export const WsReplySchema = Schema.Union([
 ]);
 
 export const WsUpdateSchema = Schema.Union([
+  // URLs of attachments on a host. They are sent with each new and edited
+  // message, which may arrive before or after them, and once those that a reply
+  // or an earlier update promised are signed.
+  dataVariant(
+    "asset_urls_updated",
+    Schema.Struct({ host: HostSchema, ...AssetUrlsSchema.fields })
+  ),
   dataVariant("user_upserted", UserSchema),
   dataVariant(
     "user_deleted",

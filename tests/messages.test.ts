@@ -3,6 +3,7 @@ import { it } from "@effect/vitest";
 import {
   AssetUrlSchema,
   MessageSchema,
+  MessageWithAssetUrlsSchema,
   NewMessageSchema,
   WsReplySchema,
   WsRequestSchema,
@@ -71,6 +72,22 @@ it("attachments that a host leaves out decode as an empty list", () => {
     parse(MessageSchema, { ...message, attachments: [asset] }).attachments,
     [asset]
   );
+});
+
+it("messages come with the URLs of their attachments, if any", () => {
+  const message = { ...base, body: "", deleted_at: null };
+  const reply = parse(MessageWithAssetUrlsSchema, message);
+  assert.deepEqual(reply.asset_urls, []);
+  assert.deepEqual(reply.deferred_asset_urls, []);
+  const { data } = parseVariant(WsUpdateSchema, {
+    type: "asset_urls_updated",
+    data: { host: base.host, deferred_asset_urls: [base.id] },
+  });
+  assert.deepEqual(data, {
+    host: base.host,
+    asset_urls: [],
+    deferred_asset_urls: [base.id],
+  });
 });
 
 it("asset URLs can only be opened over HTTP", () => {
