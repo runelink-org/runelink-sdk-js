@@ -16,7 +16,7 @@ const reactionFields = {
   // When someone last reacted or took a reaction back. Replies and updates may
   // arrive out of order, so keep the later ones. Deleting an account removes
   // its reactions without changing this, so on a tie, keep the one that arrived
-  // last.
+  // last. The Unix epoch if no one ever reacted.
   updated_at: Timestamp,
 };
 
