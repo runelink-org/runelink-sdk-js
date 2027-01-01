@@ -5,6 +5,7 @@ import {
   MessageSchema,
   MessageWithAssetUrlsSchema,
   NewMessageSchema,
+  ReactionUsersPageSchema,
   WsReplySchema,
   WsRequestSchema,
   WsUpdateSchema,
@@ -297,4 +298,25 @@ it("reactions leave out empty lists of the user's own, and updates have none", (
   assert.deepEqual(update.data.messages, [
     { message_id: base.id, ...reactions, changes },
   ]);
+});
+
+it("the last page of who reacted has no next one, and pages hold someone", () => {
+  const user = { name: "alice", host: "localhost" };
+  const page = { users: [] };
+  const request = (limit: number) => ({
+    type: "reactions_get_users" as const,
+    data: {
+      message_ref: { host: base.host, id: base.id },
+      emoji: "👍",
+      after: user,
+      limit,
+    },
+  });
+  assert.equal(parse(ReactionUsersPageSchema, page).next, null);
+  assert.deepEqual(
+    parse(ReactionUsersPageSchema, { ...page, next: user }).next,
+    user
+  );
+  parseVariant(WsRequestSchema, request(1));
+  assert.equal(ok(WsRequestSchema, request(0)), false);
 });

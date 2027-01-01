@@ -3,7 +3,12 @@ import { MessageUpdateSchema } from "./schema/message.js";
 import { ServerUpdateSchema } from "./schema/server.js";
 import { ServerChannelUpdateSchema } from "./schema/channel.js";
 import { HostSchema } from "./schema/host.js";
-import { ExactStruct, Timestamp, Uuid } from "./schema/primitives.js";
+import {
+  ExactStruct,
+  PageLimitSchema,
+  Timestamp,
+  Uuid,
+} from "./schema/primitives.js";
 import {
   ApiTokenUpdateSchema,
   AppAuthorizationPreviewSchema,
@@ -63,6 +68,8 @@ import {
   ProfileUpdateSchema,
   MessageReactionsSchema,
   ReactionsUpdateSchema,
+  ReactionUsersPageSchema,
+  ReactionUsersQuerySchema,
   ReadPositionSchema,
   ReadPositionSummarySchema,
   CreatedServerThreadSchema,
@@ -464,10 +471,7 @@ export const WsRequestSchema = Schema.Union([
       around_time: Timestamp.pipe(Schema.optional),
       // At most this many messages, at least 1. Without it, the channel's host
       // picks a default, and it lowers limits above its maximum.
-      limit: Schema.Finite.check(
-        Schema.isUint32(),
-        Schema.isGreaterThanOrEqualTo(1)
-      ).pipe(Schema.optional),
+      limit: PageLimitSchema.pipe(Schema.optional),
       // Whether the URLs of attachments may follow in an update, rather than
       // delay the reply
       allow_deferred_asset_urls: Schema.Boolean.pipe(Schema.optional),
@@ -507,6 +511,15 @@ export const WsRequestSchema = Schema.Union([
       message_ref: MessageRefSchema,
       emoji: Schema.String,
       reacted: Schema.Boolean,
+    })
+  ),
+  // A page of the users who reacted to a message with an emoji
+  dataVariant(
+    "reactions_get_users",
+    Schema.Struct({
+      message_ref: MessageRefSchema,
+      emoji: Schema.String,
+      ...ReactionUsersQuerySchema.fields,
     })
   ),
   // Creates a message profile, which only admins of its server or group DM
@@ -803,6 +816,7 @@ export const WsReplySchema = Schema.Union([
   dataVariant("messages_get_by_id", MessageWithAssetUrlsSchema),
   dataVariant("messages_delete", MessageSchema),
   dataVariant("reactions_set", MessageReactionsSchema),
+  dataVariant("reactions_get_users", ReactionUsersPageSchema),
   dataVariant("profiles_create", FullProfileSchema),
   dataVariant("profiles_get_by_ref", FullProfileSchema),
   dataVariant("profiles_update", FullProfileSchema),
@@ -1082,6 +1096,7 @@ export const REPLY_TYPE_BY_REQUEST_TYPE = {
   messages_get_by_id: "messages_get_by_id",
   messages_delete: "messages_delete",
   reactions_set: "reactions_set",
+  reactions_get_users: "reactions_get_users",
   profiles_create: "profiles_create",
   profiles_get_by_ref: "profiles_get_by_ref",
   profiles_update: "profiles_update",
