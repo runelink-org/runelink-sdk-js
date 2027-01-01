@@ -6,7 +6,12 @@ import {
   NewMessageSchema,
 } from "./message.js";
 import { MetadataSchema } from "./metadata.js";
-import { ExactStruct, NullDefault, Timestamp } from "./primitives.js";
+import {
+  ExactStruct,
+  NullDefault,
+  PageLimitSchema,
+  Timestamp,
+} from "./primitives.js";
 import { MessagePositionSchema } from "./read-position.js";
 import {
   MessageIdSchema,
@@ -137,10 +142,7 @@ export const ServerThreadPageQuerySchema = Schema.Struct({
   after_unread: Schema.Boolean.pipe(Schema.optional),
   // At most this many threads, at least 1. Without it, the channel's host
   // picks a default, and it lowers limits above its maximum.
-  limit: Schema.Finite.check(
-    Schema.isUint32(),
-    Schema.isGreaterThanOrEqualTo(1)
-  ).pipe(Schema.NullOr, Schema.optional),
+  limit: PageLimitSchema.pipe(Schema.NullOr, Schema.optional),
 }).check(ThreadPageCursorCheck);
 
 // Where a page of threads ends: the sorted time and ID of its last thread, and,

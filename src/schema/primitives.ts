@@ -25,6 +25,12 @@ export function NullDefault<S extends Schema.Top>(
   );
 }
 
+/** The most items a page may hold. Hosts lower it to their own maximum. */
+export const PageLimitSchema = Schema.Finite.check(
+  Schema.isUint32(),
+  Schema.isGreaterThanOrEqualTo(1)
+);
+
 /**
  * A struct that rejects unknown keys when decoding, for edits the host rejects
  * them in. Plain structs strip unknown keys instead, as encoding this does.
