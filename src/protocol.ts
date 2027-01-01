@@ -5,6 +5,7 @@ import { ServerChannelUpdateSchema } from "./schema/channel.js";
 import { HostSchema } from "./schema/host.js";
 import { ExactStruct, Timestamp, Uuid } from "./schema/primitives.js";
 import {
+  ApiTokenUpdateSchema,
   AppAuthorizationPreviewSchema,
   AppAuthorizationRequestSchema,
   AppAuthorizationSchema,
@@ -165,6 +166,13 @@ export const WsRequestSchema = Schema.Union([
   unitVariant("auth_register_client"),
   unitVariant("logins_get_all"),
   dataVariant("logins_create_api_token", NewApiTokenSchema),
+  dataVariant(
+    "logins_update_api_token",
+    Schema.Struct({
+      login_id: LoginIdSchema,
+      api_token_update: ApiTokenUpdateSchema,
+    })
+  ),
   dataVariant("logins_create_password", NewPasswordSchema),
   dataVariant(
     "logins_delete",
@@ -726,6 +734,7 @@ export const WsReplySchema = Schema.Union([
   dataVariant("auth_token_access", WsConnectionStateSchema),
   dataVariant("logins_get_all", Schema.Array(LoginSchema)),
   dataVariant("logins_create_api_token", CreatedApiTokenSchema),
+  dataVariant("logins_update_api_token", LoginSchema),
   dataVariant("logins_create_password", LoginSchema),
   unitVariant("logins_delete"),
   dataVariant("login_sessions_get_all", Schema.Array(LoginSessionSchema)),
@@ -1007,6 +1016,7 @@ export const REPLY_TYPE_BY_REQUEST_TYPE = {
   auth_register_client: null,
   logins_get_all: "logins_get_all",
   logins_create_api_token: "logins_create_api_token",
+  logins_update_api_token: "logins_update_api_token",
   logins_create_password: "logins_create_password",
   logins_delete: "logins_delete",
   login_sessions_get_all: "login_sessions_get_all",

@@ -62,7 +62,7 @@ const capabilityVersion = {
   },
   logins: {
     read: "2026.12.26",
-    write: "2026.12.26",
+    write: "2027.01.01",
   },
   users: {
     create: "2026.10.16",
@@ -359,6 +359,7 @@ export function requestCapability(request: WsRequest): ClientWsCapabilityId {
       return "logins.read";
     }
     case "logins_create_api_token":
+    case "logins_update_api_token":
     case "logins_create_password":
     case "logins_delete":
     case "login_sessions_delete":
