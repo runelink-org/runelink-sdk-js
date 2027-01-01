@@ -416,10 +416,12 @@ it.effect("error replies fail with the tagged error for their code", () =>
     yield* conn.connect;
     const socket = FakeSocket.last;
     for (const [code, tag] of [
-      ["auth_error", "RunelinkAuthError"],
+      ["unauthenticated", "RunelinkUnauthenticatedError"],
+      ["forbidden", "RunelinkForbiddenError"],
       ["bad_request", "RunelinkBadRequestError"],
       ["not_found", "RunelinkNotFoundError"],
       ["conflict", "RunelinkConflictError"],
+      ["unavailable", "RunelinkUnavailableError"],
       ["internal_error", "RunelinkInternalError"],
       ["rate_limited", "RunelinkInternalError"],
       ["unsupported_capability", "RunelinkUnsupportedCapabilityError"],
@@ -437,6 +439,25 @@ it.effect("error replies fail with the tagged error for their code", () =>
         assert.equal(error.message, `Host says ${code}`);
       }
     }
+  })
+);
+it.effect("unreachable peer errors name the peer", () =>
+  Effect.gen(function* () {
+    const conn = yield* connection(base);
+    yield* conn.connect;
+    const socket = FakeSocket.last;
+    const reply = Effect.fn("ConnectionTest.unreachablePeerReply")(function* (
+      details: unknown
+    ) {
+      const { fiber, id } = yield* pendingPing(conn, socket);
+      const message = "Could not connect to peer.example";
+      socket.error(id, { code: "peer_unreachable", message, details });
+      return yield* fiber.pipe(Fiber.join, Effect.flip);
+    });
+    const error = yield* reply({ host: "peer.example" });
+    assert.ok(error._tag === "RunelinkPeerUnreachableError");
+    assert.equal(error.host, "peer.example");
+    assert.equal((yield* reply(null))._tag, "RunelinkInternalError");
   })
 );
 it.effect("duplicate message errors name the original message", () =>
@@ -465,7 +486,7 @@ it.effect("duplicate message errors name the original message", () =>
       assert.deepEqual(error.messageRef, messageRef);
       assert.equal(error.message, "Already sent");
     }
-    assert.equal((yield* reply(null))._tag, "RunelinkProtocolError");
+    assert.equal((yield* reply(null))._tag, "RunelinkInternalError");
   })
 );
 it.effect("secure-only host connections never fall back to ws", () =>

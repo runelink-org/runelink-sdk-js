@@ -31,17 +31,20 @@ import type {
   SupportedCapabilities,
 } from "./capability.js";
 import {
-  RunelinkAuthError,
   RunelinkBadRequestError,
   RunelinkConflictError,
   RunelinkConnectionError,
   RunelinkDisconnectedError,
   RunelinkDuplicateMessageError,
+  RunelinkForbiddenError,
   RunelinkIncompatibleHostError,
   RunelinkInternalError,
   RunelinkInvalidRequestError,
   RunelinkNotFoundError,
+  RunelinkPeerUnreachableError,
   RunelinkProtocolError,
+  RunelinkUnauthenticatedError,
+  RunelinkUnavailableError,
   RunelinkUnsupportedCapabilityError,
 } from "./errors.js";
 import type {
@@ -66,7 +69,7 @@ import type {
   WsRequest,
   WsUpdate,
 } from "./protocol.js";
-import { hostClientWsUrl } from "./schema/host.js";
+import { HostSchema, hostClientWsUrl } from "./schema/host.js";
 import { MessageRefSchema } from "./schema/ref.js";
 import type { Host } from "./schema/host.js";
 
@@ -119,6 +122,10 @@ const decodeSupportedCapabilities = Schema.decodeUnknownSync(
 // The `details` of a `duplicate_message` error
 const decodeDuplicateMessage = Schema.decodeUnknownOption(
   Schema.Struct({ message_ref: MessageRefSchema })
+);
+// The `details` of a `peer_unreachable` error
+const decodeUnreachablePeer = Schema.decodeUnknownOption(
+  Schema.Struct({ host: HostSchema })
 );
 
 export type Status =
@@ -358,14 +365,14 @@ function hostError(
   error: WsError,
   host: string,
   capability: string
-):
-  | RunelinkHostError
-  | RunelinkUnsupportedCapabilityError
-  | RunelinkProtocolError {
+): RunelinkHostError | RunelinkUnsupportedCapabilityError {
   const fields = { hostMessage: error.message, details: error.details };
   switch (error.code) {
-    case "auth_error": {
-      return new RunelinkAuthError(fields);
+    case "unauthenticated": {
+      return new RunelinkUnauthenticatedError(fields);
+    }
+    case "forbidden": {
+      return new RunelinkForbiddenError(fields);
     }
     case "bad_request": {
       return new RunelinkBadRequestError(fields);
@@ -377,17 +384,10 @@ function hostError(
       return new RunelinkConflictError(fields);
     }
     case "duplicate_message": {
-      return Option.match(decodeDuplicateMessage(error.details), {
-        onNone: () =>
-          new RunelinkProtocolError({
-            reason: "Invalid details in a duplicate_message error",
-          }),
-        onSome: ({ message_ref }) =>
-          new RunelinkDuplicateMessageError({
-            messageRef: message_ref,
-            ...fields,
-          }),
-      });
+      const details = decodeDuplicateMessage(error.details);
+      if (Option.isNone(details)) break;
+      const messageRef = details.value.message_ref;
+      return new RunelinkDuplicateMessageError({ messageRef, ...fields });
     }
     case "unsupported_capability": {
       return new RunelinkUnsupportedCapabilityError({
@@ -396,10 +396,16 @@ function hostError(
         issue: error.message,
       });
     }
-    default: {
-      return new RunelinkInternalError({ code: error.code, ...fields });
+    case "peer_unreachable": {
+      const details = decodeUnreachablePeer(error.details);
+      if (Option.isNone(details)) break;
+      return new RunelinkPeerUnreachableError({ ...details.value, ...fields });
+    }
+    case "unavailable": {
+      return new RunelinkUnavailableError(fields);
     }
   }
+  return new RunelinkInternalError({ code: error.code, ...fields });
 }
 
 /** Whether a welcome agrees to and resolves exactly the offered capabilities. */

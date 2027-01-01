@@ -1,4 +1,5 @@
 import * as Schema from "effect/Schema";
+import { HostSchema } from "./schema/host.js";
 import { MessageRefSchema } from "./schema/ref.js";
 
 // The fields of an error reply from the host
@@ -9,11 +10,11 @@ const hostErrorFields = {
 };
 
 /**
- * The host did not authenticate the connection, or did not allow the request,
- * such as an action that needs a server admin (`auth_error`).
+ * The request needs a login, or its credentials are wrong, expired, or revoked
+ * (`unauthenticated`). It is never about a permission, so apps can log in again.
  */
-export class RunelinkAuthError extends Schema.TaggedError<RunelinkAuthError>()(
-  "RunelinkAuthError",
+export class RunelinkUnauthenticatedError extends Schema.TaggedError<RunelinkUnauthenticatedError>()(
+  "RunelinkUnauthenticatedError",
   hostErrorFields
 ) {
   override get message(): string {
@@ -21,7 +22,23 @@ export class RunelinkAuthError extends Schema.TaggedError<RunelinkAuthError>()(
   }
 }
 
-/** The host rejected the request as invalid (`bad_request`). */
+/**
+ * The user isn't allowed to do this, such as an action that needs a server admin
+ * (`forbidden`).
+ */
+export class RunelinkForbiddenError extends Schema.TaggedError<RunelinkForbiddenError>()(
+  "RunelinkForbiddenError",
+  hostErrorFields
+) {
+  override get message(): string {
+    return this.hostMessage;
+  }
+}
+
+/**
+ * The host rejected the request as invalid (`bad_request`). If one field is, such
+ * as a title that is too long, `details` has its name in the protocol as `field`.
+ */
 export class RunelinkBadRequestError extends Schema.TaggedError<RunelinkBadRequestError>()(
   "RunelinkBadRequestError",
   hostErrorFields
@@ -31,7 +48,10 @@ export class RunelinkBadRequestError extends Schema.TaggedError<RunelinkBadReque
   }
 }
 
-/** A resource the request names does not exist (`not_found`). */
+/**
+ * A resource the request names does not exist, or the user may not know that it
+ * does (`not_found`).
+ */
 export class RunelinkNotFoundError extends Schema.TaggedError<RunelinkNotFoundError>()(
   "RunelinkNotFoundError",
   hostErrorFields
@@ -68,9 +88,32 @@ export class RunelinkDuplicateMessageError extends Schema.TaggedError<RunelinkDu
 }
 
 /**
- * The host could not complete the request, such as when a peer host is
- * unavailable (`internal_error`), or replied with an error `code` this SDK
- * does not know.
+ * The host could not reach a peer host that the request needs, or got no answer
+ * from it in time, so that it may still have carried out the request
+ * (`peer_unreachable`). `host` names the peer.
+ */
+export class RunelinkPeerUnreachableError extends Schema.TaggedError<RunelinkPeerUnreachableError>()(
+  "RunelinkPeerUnreachableError",
+  { host: HostSchema, ...hostErrorFields }
+) {
+  override get message(): string {
+    return this.hostMessage;
+  }
+}
+
+/** The host can't do this right now, so try again (`unavailable`). */
+export class RunelinkUnavailableError extends Schema.TaggedError<RunelinkUnavailableError>()(
+  "RunelinkUnavailableError",
+  hostErrorFields
+) {
+  override get message(): string {
+    return this.hostMessage;
+  }
+}
+
+/**
+ * The host failed to complete the request (`internal_error`), or replied with
+ * an error `code` or `details` this SDK does not know.
  */
 export class RunelinkInternalError extends Schema.TaggedError<RunelinkInternalError>()(
   "RunelinkInternalError",
@@ -87,11 +130,14 @@ export class RunelinkInternalError extends Schema.TaggedError<RunelinkInternalEr
  * `RunelinkUnsupportedCapabilityError` instead.
  */
 export type RunelinkHostError =
-  | RunelinkAuthError
+  | RunelinkUnauthenticatedError
+  | RunelinkForbiddenError
   | RunelinkBadRequestError
   | RunelinkNotFoundError
   | RunelinkConflictError
   | RunelinkDuplicateMessageError
+  | RunelinkPeerUnreachableError
+  | RunelinkUnavailableError
   | RunelinkInternalError;
 
 /**
