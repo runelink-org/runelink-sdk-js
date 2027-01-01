@@ -1,5 +1,5 @@
 import * as Schema from "effect/Schema";
-import { NullDefault, Timestamp, Uuid } from "./primitives.js";
+import { ExactStruct, NullDefault, Timestamp, Uuid } from "./primitives.js";
 
 export const LoginIdSchema = Uuid.pipe(Schema.brand("LoginId"));
 export const LoginSessionIdSchema = Uuid.pipe(Schema.brand("LoginSessionId"));
@@ -55,6 +55,10 @@ export const NewApiTokenSchema = Schema.Struct({
   expires_at: Schema.NullOr(Timestamp),
 });
 
+export const ApiTokenUpdateSchema = ExactStruct({
+  name: Schema.String,
+});
+
 export const CreatedApiTokenSchema = Schema.Struct({
   login: LoginSchema,
   // The host can't return it again.
@@ -86,6 +90,7 @@ export type LoginKind = typeof LoginKindSchema.Type;
 export type Login = typeof LoginSchema.Type;
 export type LoginSession = typeof LoginSessionSchema.Type;
 export type NewApiToken = typeof NewApiTokenSchema.Type;
+export type ApiTokenUpdate = typeof ApiTokenUpdateSchema.Type;
 export type CreatedApiToken = typeof CreatedApiTokenSchema.Type;
 export type NewPassword = typeof NewPasswordSchema.Type;
 export type NewLinkedAccount = typeof NewLinkedAccountSchema.Type;
