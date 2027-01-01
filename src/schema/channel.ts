@@ -7,6 +7,7 @@ import {
   ServerChannelIdSchema,
   ServerIdSchema,
   TextChannelIdSchema,
+  VoiceChannelIdSchema,
 } from "./ref.js";
 
 export const ServerChannelKindSchema = Schema.Literals([
@@ -14,6 +15,7 @@ export const ServerChannelKindSchema = Schema.Literals([
   "category",
   "forum",
   "document",
+  "voice",
 ]);
 
 const serverChannelFields = {
@@ -37,7 +39,8 @@ const serverChannelFields = {
 // underlying text channel; categories own none. Forums hold posts, each a
 // titled thread created along with its starter message, and own one text
 // channel that holds only those starter messages. Documents hold a single
-// `Document` and own no underlying channel.
+// `Document` and own no underlying channel. Voice channels own exactly one
+// underlying voice channel, which calls run in.
 export const ServerChannelSchema = Schema.Union([
   Schema.Struct({
     ...serverChannelFields,
@@ -56,6 +59,11 @@ export const ServerChannelSchema = Schema.Union([
   Schema.Struct({
     ...serverChannelFields,
     kind: Schema.Literal("document"),
+  }),
+  Schema.Struct({
+    ...serverChannelFields,
+    kind: Schema.Literal("voice"),
+    voice_channel_id: VoiceChannelIdSchema,
   }),
 ]);
 

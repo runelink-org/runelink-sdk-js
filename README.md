@@ -70,6 +70,7 @@ program.pipe(
 - `errors` streams problems outside of any one request: closed sockets, incompatible hosts, and messages the SDK cannot use. A reply or error that cannot be decoded but names a pending request fails that request with `RunelinkProtocolError` instead.
 
 The streams end when the connection's scope closes.
+
 - `capabilityIssues` is each offered capability the host did not agree to, with offered and host-supported versions, an actionable reason, and a message, or `Option.none()` before negotiation and after disconnecting. Older hosts produce `unknown` with `supportedVersions: null`; an empty host version list means the capability is missing.
 
 ## Errors
@@ -126,6 +127,23 @@ A user is in a thread while they have a read position in its text channel (`text
 - The starter message, named by `starter_message_id`, is the thread's `starter_preview`.
 
 Use `threadTitle` to show an untitled thread by its starter message.
+
+## Calls
+
+Each voice channel (`voiceChannelRefOf(channel)`) has a call while someone is in it. Fetch the calls of each host the user has servers on with `calls_get_all` after authenticating, after joining a server, and on `calls_stale` for the host it names. The reply's `is_available` says whether voice channels can be created there.
+
+Of two versions of a channel's call, the one with the higher `revision` is newer, also if its `call` is `null`. A fetch leaves out channels without a call, whose version is the reply's own `revision`, so drop the calls of that host that it doesn't list unless theirs is higher, and ignore updates of the host that are older. Drop calls along with their channel or server, too.
+
+The SDK only carries the signaling. Apps make the media connection with WebRTC, such as `RTCPeerConnection`, and send the `calls` requests:
+
+1. `join` reserves a place and replies with a `join_token` for one connection.
+2. `negotiate` sends an offer with the token and gets the answer. The client makes every offer, one at a time: one audio section that sends, and one that receives for each stream it wants. `receive` names the stream of each of those, and every offer names all of them again. When others join or leave, offer again without a token, and reuse the sections of streams that ended, since hosts limit how many an offer may have.
+3. `set_muted` tells the others, but the client is what stops sending audio.
+4. `leave` gives up the place.
+
+Join again, with the `participant_id` of the last `joined` reply, when the media connection fails, when `negotiate` with a token fails, when the call no longer lists the participant, or when its `sfu_id` isn't the one that `joined` named. Do so before closing the old connection, and others keep seeing the participant meanwhile. The reply can have a new `participant_id`, if the host had already given up the place. While the host starts a new SFU, `join` fails with `RunelinkInternalError`, so try again with a delay. `RunelinkNotFoundError` from `join` means that the user can't be in the call.
+
+Calls don't depend on the websocket, so they go on while it reconnects.
 
 ## Working with types and schemas
 
