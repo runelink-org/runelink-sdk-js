@@ -80,6 +80,7 @@ const capabilityVersion = {
     update: "2026.12.25",
     create: "2026.12.25",
     read: "2026.12.26",
+    readJoined: "2026.12.30",
     delete: "2026.11.27",
     move: "2026.12.30",
     events: "2026.12.25",
@@ -184,6 +185,7 @@ const capabilityVersions = {
     update: [capabilityVersion.servers.update],
     create: [capabilityVersion.servers.create],
     read: [capabilityVersion.servers.read],
+    readJoined: [capabilityVersion.servers.readJoined],
     delete: [capabilityVersion.servers.delete],
     move: [capabilityVersion.servers.move],
     events: [capabilityVersion.servers.events],
@@ -273,6 +275,7 @@ const clientWsCapabilityCatalog = freezeCapabilities({
   "servers.update": capabilityVersions.servers.update,
   "servers.create": capabilityVersions.servers.create,
   "servers.read": capabilityVersions.servers.read,
+  "servers.read-joined": capabilityVersions.servers.readJoined,
   "servers.delete": capabilityVersions.servers.delete,
   "servers.move": capabilityVersions.servers.move,
   "server-invites.read": capabilityVersions.serverInvites.read,
@@ -403,6 +406,9 @@ export function requestCapability(request: WsRequest): ClientWsCapabilityId {
     case "servers_get_by_id":
     case "servers_get_with_channels": {
       return "servers.read";
+    }
+    case "servers_get_joined": {
+      return "servers.read-joined";
     }
     case "servers_delete": {
       return "servers.delete";
